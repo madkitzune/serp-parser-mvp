@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+data/*.db
+data/*.db-*
+data/raw/
+secrets/
+*.json.key
+service_account*.json
+.pytest_cache/
+.streamlit/secrets.toml
