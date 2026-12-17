@@ -4,6 +4,8 @@
 
 ## Как запустить
 
+> Никогда не запускали Python-проекты? Пошаговая инструкция с получением всех ключей: [SETUP.md](SETUP.md).
+
 ```bash
 git clone https://github.com/madkitzune/serp-parser-mvp && cd serp-parser-mvp
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
