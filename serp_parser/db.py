@@ -156,6 +156,23 @@ class Database:
         with self.tx() as c:
             c.execute(sql, (status, utcnow(), *counters.values(), run_id))
 
+    def purge_mock_data(self) -> int:
+        """Drop everything produced by demo (mock) runs, so real data never mixes with fixtures."""
+        mock_runs = [r["run_id"] for r in self.query(
+            "SELECT run_id FROM runs WHERE serp_provider = 'mock' OR llm_provider = 'mock'")]
+        if not mock_runs:
+            return 0
+        marks = ",".join("?" * len(mock_runs))
+        with self.tx() as c:
+            c.execute(f"DELETE FROM serp_results WHERE run_id IN ({marks})", mock_runs)
+            c.execute(f"DELETE FROM serp_raw WHERE run_id IN ({marks})", mock_runs)
+            c.execute(f"DELETE FROM errors WHERE run_id IN ({marks})", mock_runs)
+            c.execute(f"DELETE FROM runs WHERE run_id IN ({marks})", mock_runs)
+            c.execute("DELETE FROM labels WHERE llm_provider = 'mock' OR url NOT IN (SELECT url FROM serp_results)")
+            c.execute("DELETE FROM pages WHERE url NOT IN (SELECT url FROM serp_results)")
+            c.execute("DELETE FROM affiliate_links WHERE url NOT IN (SELECT url FROM serp_results)")
+        return len(mock_runs)
+
     def log_error(self, run_id: str | None, stage: str, target: str | None, message: str) -> None:
         with self.tx() as c:
             c.execute(

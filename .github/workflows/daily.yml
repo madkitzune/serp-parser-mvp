@@ -1,12 +1,18 @@
 name: daily-serp-run
 
+# Daily: collect SERP, label new URLs, export to Google Sheets, publish the web dashboard to GitHub Pages.
+# On a push to main only the dashboard is rebuilt from the stored database (no paid API calls).
 on:
   schedule:
     - cron: "0 11 * * *"   # every day 11:00 UTC (06:00 Toronto)
   workflow_dispatch: {}
+  push:
+    branches: [main]
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 concurrency:
   group: daily-serp-run
@@ -31,10 +37,11 @@ jobs:
         run: |
           mkdir -p data
           if git fetch --depth=1 origin data 2>/dev/null; then
-            git show FETCH_HEAD:serp.db > data/serp.db || true
+            git show FETCH_HEAD:serp.db > data/serp.db || rm -f data/serp.db
           fi
 
       - name: Write service account key
+        if: github.event_name != 'push'
         env:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
         run: |
@@ -42,6 +49,7 @@ jobs:
           printf '%s' "$GOOGLE_SERVICE_ACCOUNT_JSON" > secrets/service_account.json
 
       - name: Run parser
+        if: github.event_name != 'push'
         env:
           SERPAPI_API_KEY: ${{ secrets.SERPAPI_API_KEY }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -50,8 +58,23 @@ jobs:
           GOOGLE_SERVICE_ACCOUNT_FILE: secrets/service_account.json
         run: python -m serp_parser run
 
+      - name: Demo data if the database is empty
+        if: github.event_name == 'push'
+        run: |
+          [ -s data/serp.db ] || SERP_PROVIDER=mock LLM_PROVIDER=mock python -m serp_parser run --dry-run
+
+      - name: Build web dashboard
+        env:
+          PUBLIC_SHEET_URL: ${{ vars.PUBLIC_SHEET_URL }}
+          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: python -m serp_parser site --out site
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
       - name: Save database
-        if: always()
+        if: always() && github.event_name != 'push'
         run: |
           [ -f data/serp.db ] || exit 0
           python -c "import sqlite3; c=sqlite3.connect('data/serp.db'); c.execute('PRAGMA wal_checkpoint(TRUNCATE)'); c.close()"
@@ -65,3 +88,15 @@ jobs:
           git commit -m "data: snapshot $(date -u +%F)" >/dev/null
           git push -f origin HEAD:data
 
+  pages:
+    needs: run
+    runs-on: ubuntu-latest
+    # Publishing needs GitHub Pages enabled once (Settings -> Pages -> Source: GitHub Actions).
+    # Until then this job fails without affecting the data run above.
+    continue-on-error: true
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

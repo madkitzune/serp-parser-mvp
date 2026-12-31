@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SERP-радар: площадки для размещения</title>
+<style>
+  :root { --ink:#111827; --muted:#6b7280; --line:#e5e7eb; --bg:#f9fafb; --accent:#4f46e5; --ok:#166534; --okbg:#dcfce7;
+          --no:#991b1b; --nobg:#fee2e2; --unk:#374151; --unkbg:#f3f4f6; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.45 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color:var(--ink); background:#fff; }
+  header { padding:20px 28px 8px; border-bottom:1px solid var(--line); }
+  h1 { font-size:22px; margin:0 0 4px; } h2 { font-size:18px; margin:4px 0 10px; } h3 { font-size:15px; margin:14px 0 6px; }
+  .sub { color:var(--muted); font-size:13px; } a { color:var(--accent); }
+  .banner { margin:12px 28px 0; padding:10px 14px; border-radius:8px; background:#fef3c7; color:#92400e; }
+  .layout { display:grid; grid-template-columns:250px 1fr; min-height:calc(100vh - 80px); }
+  aside { background:var(--bg); border-right:1px solid var(--line); padding:18px; }
+  aside label { display:block; font-size:12px; color:var(--muted); margin:14px 0 4px; }
+  select, input { width:100%; padding:7px 8px; border:1px solid #d1d5db; border-radius:6px; font:inherit; background:#fff; }
+  main { padding:18px 28px; min-width:0; }
+  .kpis { display:grid; grid-template-columns:repeat(5, 1fr); gap:12px; margin-bottom:14px; }
+  .kpi { border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
+  .kpi b { display:block; font-size:24px; } .kpi span { color:var(--muted); font-size:12px; }
+  .tabs { display:flex; gap:4px; border-bottom:1px solid var(--line); margin-bottom:12px; flex-wrap:wrap; }
+  .tabs button { border:0; background:none; padding:8px 12px; font:inherit; cursor:pointer; color:var(--muted); border-bottom:2px solid transparent; }
+  .tabs button.on { color:var(--accent); border-bottom-color:var(--accent); }
+  .panel { display:none; } .panel.on { display:block; }
+  .tablewrap { overflow:auto; max-height:70vh; border:1px solid var(--line); border-radius:8px; }
+  table { border-collapse:collapse; width:100%; } th, td { padding:6px 8px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+  th { position:sticky; top:0; background:var(--bg); font-weight:600; font-size:12px; color:#374151; z-index:1; }
+  tr.click { cursor:pointer; } tr.click:hover, tr.sel { background:#eef2ff; }
+  td.num { text-align:right; } td.nw { white-space:nowrap; } td.url { max-width:280px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  td.reason { min-width:260px; color:#374151; }
+  .chip { display:inline-block; padding:1px 9px; margin:1px 3px 1px 0; border-radius:11px; font-size:12px; background:#eef2ff; color:#3730a3; }
+  .chip.ok { background:var(--okbg); color:var(--ok); } .chip.no { background:var(--nobg); color:var(--no); } .chip.unk { background:var(--unkbg); color:var(--unk); }
+  .bar { height:6px; background:var(--line); border-radius:3px; width:60px; display:inline-block; vertical-align:middle; margin-right:4px; }
+  .bar i { display:block; height:6px; border-radius:3px; background:var(--accent); }
+  .split { display:grid; grid-template-columns:3fr 2fr; gap:20px; }
+  .card { border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  .muted { color:var(--muted); font-size:12px; }
+  .legend { display:flex; flex-wrap:wrap; gap:6px 14px; font-size:12px; margin-top:6px; }
+  .legend span::before { content:""; display:inline-block; width:12px; height:3px; margin-right:5px; vertical-align:middle; background:var(--c); }
+  svg text { font-size:11px; fill:#6b7280; }
+  @media (max-width: 900px) { .layout { grid-template-columns:1fr; } .kpis { grid-template-columns:repeat(2,1fr); } .split { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>🎯 SERP-радар: площадки для размещения казино-брендов</h1>
+  <div class="sub">Топ-10 мобильной выдачи Google.ca (EN) по 10 ключам · данные обновляются ежедневно ·
+    <span id="gen"></span> · <a id="repo" target="_blank" rel="noopener">код на GitHub</a><span id="sheet"></span></div>
+</header>
+<div id="banner" class="banner" hidden>⚠️ <b>Демо-данные.</b> API-ключи ещё не подключены, поэтому выдача и разметка взяты из тестовых фикстур
+  (домены <code>*.test</code>). После добавления ключей в Secrets репозитория страница покажет реальную выдачу Google.</div>
+<div class="layout">
+  <aside>
+    <label for="f-date">Дата выдачи</label><select id="f-date"></select>
+    <label for="f-kw">Ключ</label><select id="f-kw"></select>
+    <label for="f-rel">Релевантность</label>
+    <select id="f-rel"><option value="all">Все</option><option value="1">Только релевантные</option>
+      <option value="0">Нерелевантные</option><option value="u">Не определено</option></select>
+    <label for="f-dom">Поиск по домену</label><input id="f-dom" placeholder="например, casino.org">
+    <p class="muted" style="margin-top:22px">Релевантен = обзорник, рейтинг или бонус-агрегатор, где можно купить размещение.
+      Операторы казино, Википедия, СМИ, форумы и регуляторы помечаются как нерелевантные.</p>
+  </aside>
+  <main>
+    <div class="kpis" id="kpis"></div>
+    <div class="tabs" id="tabs">
+      <button data-t="serp" class="on">📋 Выдача</button><button data-t="sites">🏷 Сайты</button>
+      <button data-t="hist">📈 История позиций</button><button data-t="brands">🎰 Бренды</button>
+      <button data-t="runs">⚙️ Прогоны</button>
+    </div>
+    <section class="panel on" id="p-serp"></section>
+    <section class="panel" id="p-sites"><div class="split"><div id="sites-table"></div><div id="site-card"></div></div></section>
+    <section class="panel" id="p-hist"></section>
+    <section class="panel" id="p-brands"></section>
+    <section class="panel" id="p-runs"></section>
+  </main>
+</div>
+<script>
+const DATA = /*__DATA__*/null;
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const link = (u, text) => /^https?:\/\//.test(u || "") ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(text ?? u)}</a>` : esc(text ?? u ?? "—");
+const TYPE = { affiliate_review:"Обзорник / рейтинг", casino_operator:"Казино-оператор", news_media:"Новости / СМИ",
+  encyclopedia:"Энциклопедия", forum:"Форум", government:"Госсайт", regulator:"Регулятор", social:"Соцсеть",
+  video_platform:"Видео", app_store:"Магазин приложений", other:"Другое" };
+const LABEL_SRC = { llm:"LLM", rule:"правило (без LLM)", snippet:"по сниппету: страница не загрузилась" };
+const relOf = (u) => { const l = DATA.labels[u]; return !l || l.relevant === null || l.relevant === undefined ? null : l.relevant; };
+const relChip = (r) => r === 1 ? '<span class="chip ok">✅ да</span>' : r === 0 ? '<span class="chip no">❌ нет</span>' : '<span class="chip unk">❔ не ясно</span>';
+const confBar = (c) => c === null || c === undefined ? "—" : `<span class="bar"><i style="width:${Math.round(c*100)}%"></i></span>${(+c).toFixed(2)}`;
+
+const dates = [...new Set(DATA.serp.map(r => r.d))].sort().reverse();
+const keywords = DATA.keywords.length ? DATA.keywords.map(k => k.keyword) : [...new Set(DATA.serp.map(r => r.k))];
+const state = { date: dates[0], kw: "", rel: "all", dom: "", site: null, histKw: keywords[0] };
+
+$("gen").textContent = "обновлено " + new Date(DATA.generated_at).toLocaleString("ru-RU");
+$("repo").href = DATA.repo_url;
+if (DATA.sheet_url) $("sheet").innerHTML = ` · ${link(DATA.sheet_url, "Google-таблица")}`;
+$("banner").hidden = !DATA.demo;
+$("f-date").innerHTML = dates.map(d => `<option>${esc(d)}</option>`).join("");
+$("f-kw").innerHTML = '<option value="">Все ключи</option>' + keywords.map(k => `<option>${esc(k)}</option>`).join("");
+for (const [id, key] of [["f-date","date"],["f-kw","kw"],["f-rel","rel"],["f-dom","dom"]])
+  $(id).addEventListener("input", (e) => { state[key] = e.target.value.trim(); render(); });
+$("tabs").addEventListener("click", (e) => {
+  const t = e.target.closest("button"); if (!t) return;
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b === t));
+  document.querySelectorAll(".panel").forEach(p => p.classList.toggle("on", p.id === "p-" + t.dataset.t));
+});
+
+function passRel(u) { const r = relOf(u); return state.rel === "all" || (state.rel === "u" ? r === null : r === +state.rel); }
+function passDom(dm) { return !state.dom || dm.toLowerCase().includes(state.dom.toLowerCase()); }
+function todayRows() { return DATA.serp.filter(r => r.d === state.date); }
+
+function renderKpis(rows) {
+  const urls = [...new Set(rows.map(r => r.u))];
+  const rel = urls.filter(u => relOf(u) === 1);
+  const withEmail = urls.filter(u => DATA.labels[u]?.contact_email);
+  const brands = new Set(rel.flatMap(u => DATA.labels[u]?.brands || []));
+  const run = DATA.runs[0];
+  $("kpis").innerHTML = [
+    [urls.length, "уникальных URL в выдаче"], [rel.length, "релевантных площадок"], [withEmail.length, "с email для связи"],
+    [brands.size, "брендов на релевантных"], [run ? `${esc(run.status).toUpperCase()} · $${run.cost.toFixed(3)}` : "—", "последний прогон"],
+  ].map(([v, t]) => `<div class="kpi"><b>${v}</b><span>${t}</span></div>`).join("");
+}
+
+function renderSerp(rows) {
+  const v = rows.filter(r => (!state.kw || r.k === state.kw) && passRel(r.u) && passDom(r.dm));
+  $("p-serp").innerHTML = `<p class="muted">${v.length} строк · ${esc(state.date)}</p><div class="tablewrap"><table>
+    <tr><th>Ключ</th><th>Поз.</th><th>Домен</th><th>URL</th><th>Релевантен</th><th>Тип сайта</th><th>Уверенность</th><th>Бренды</th><th>Email</th><th>Почему</th></tr>
+    ${v.map(r => { const l = DATA.labels[r.u] || {}; return `<tr><td class="nw">${esc(r.k)}</td><td class="num">${r.p}</td><td class="nw">${esc(r.dm)}</td>
+      <td class="url">${link(r.u)}</td><td>${relChip(relOf(r.u))}</td><td>${esc(TYPE[l.site_type] || l.site_type || "—")}</td>
+      <td>${confBar(l.confidence)}</td><td>${esc((l.brands || []).join(", "))}</td><td>${esc(l.contact_email || "")}</td>
+      <td class="reason">${esc(l.reason || "")}</td></tr>`; }).join("")}</table></div>`;
+}
+
+function renderSites(rows) {
+  const by = new Map();
+  for (const r of rows) {
+    if (state.kw && r.k !== state.kw) continue;
+    const s = by.get(r.u) || { u: r.u, dm: r.dm, best: 99, kws: [] };
+    s.best = Math.min(s.best, r.p); s.kws.push([r.k, r.p]); by.set(r.u, s);
+  }
+  const sites = [...by.values()].filter(s => passRel(s.u) && passDom(s.dm))
+    .sort((a, b) => ((relOf(b.u) ?? -1) - (relOf(a.u) ?? -1)) || (b.kws.length - a.kws.length) || (a.best - b.best));
+  if (!sites.some(s => s.u === state.site)) state.site = sites[0]?.u || null;
+  $("sites-table").innerHTML = `<div class="tablewrap"><table><tr><th>Домен</th><th>Релевантен</th><th>Ключей в топе</th><th>Лучшая поз.</th><th>Бренды</th><th>Email</th></tr>
+    ${sites.map(s => { const l = DATA.labels[s.u] || {}; return `<tr class="click ${s.u === state.site ? "sel" : ""}" data-u="${esc(s.u)}">
+      <td>${esc(s.dm)}</td><td>${relChip(relOf(s.u))}</td><td class="num">${s.kws.length}</td><td class="num">${s.best}</td>
+      <td>${esc((l.brands || []).join(", "))}</td><td>${esc(l.contact_email || "")}</td></tr>`; }).join("")}</table></div>`;
+  $("sites-table").querySelectorAll("tr.click").forEach(tr => tr.onclick = () => { state.site = tr.dataset.u; renderSites(todayRows()); });
+  const s = by.get(state.site);
+  if (!s) { $("site-card").innerHTML = '<div class="card muted">Нет сайтов под выбранные фильтры.</div>'; return; }
+  const l = DATA.labels[s.u] || {}, aff = DATA.aff[s.u] || [];
+  $("site-card").innerHTML = `<div class="card"><h2>${esc(s.dm)}</h2><div class="muted" style="word-break:break-all">${link(s.u)}</div>
+    <p>${relChip(relOf(s.u))}<span class="chip">${esc(TYPE[l.site_type] || l.site_type || "—")}</span><span class="chip unk">уверенность ${l.confidence ?? "—"}</span></p>
+    <p><b>Почему:</b> ${esc(l.reason || "—")}</p>
+    <p><b>Бренды на странице:</b> ${(l.brands || []).map(b => `<span class="chip">${esc(b)}</span>`).join("") || "—"}</p>
+    <p><b>Email:</b> ${esc(l.contact_email || "—")}<br><b>Страница контактов:</b> ${l.contact_url ? link(l.contact_url) : "—"}</p>
+    <p class="muted">Разметка: ${esc(LABEL_SRC[l.label_source] || l.label_source || "—")} · загрузка страницы: ${esc(l.fetch_status || "не требовалась")}
+      ${l.labeled_at ? " · " + esc(l.labeled_at.slice(0, 10)) : ""}</p>
+    <h3>Позиции на ${esc(state.date)}</h3><table>${s.kws.sort((a, b) => a[1] - b[1]).map(([k, p]) => `<tr><td>${esc(k)}</td><td class="num">${p}</td></tr>`).join("")}</table>
+    ${aff.length ? `<h3>Куда ведут партнёрские ссылки</h3><table><tr><th>Кнопка</th><th>Бренд</th><th>Конечный домен</th></tr>
+      ${aff.map(a => `<tr><td>${esc(a.anchor)}</td><td>${esc(a.brand || "—")}</td><td>${esc(a.final_domain || a.status)}</td></tr>`).join("")}</table>` : ""}</div>`;
+}
+
+const PALETTE = ["#2563eb","#dc2626","#16a34a","#9333ea","#ea580c","#0891b2","#be185d","#65a30d","#4f46e5","#b45309","#0d9488","#7c3aed","#e11d48","#475569"];
+function renderHist() {
+  const kw = state.kw || state.histKw;
+  const rows = DATA.serp.filter(r => r.k === kw && passDom(r.dm) && passRel(r.u));
+  const ds = [...new Set(DATA.serp.map(r => r.d))].sort().slice(-30);
+  const domains = [...new Set(rows.filter(r => ds.includes(r.d)).map(r => r.dm))];
+  const W = 900, H = 380, L = 36, R = 16, T = 12, B = 46;
+  const x = (d) => L + (ds.length < 2 ? (W - L - R) / 2 : ds.indexOf(d) * (W - L - R) / (ds.length - 1));
+  const y = (p) => T + (p - 1) * (H - T - B) / 9;
+  let svg = "";
+  for (let p = 1; p <= 10; p++) svg += `<line x1="${L}" x2="${W - R}" y1="${y(p)}" y2="${y(p)}" stroke="#f1f5f9"/><text x="${L - 8}" y="${y(p) + 4}" text-anchor="end">${p}</text>`;
+  const step = Math.max(1, Math.ceil(ds.length / 10));
+  ds.forEach((d, i) => { if (i % step === 0 || i === ds.length - 1) svg += `<text x="${x(d)}" y="${H - B + 18}" text-anchor="middle">${esc(d.slice(5))}</text>`; });
+  domains.forEach((dm, i) => {
+    const c = PALETTE[i % PALETTE.length];
+    const pts = ds.map(d => { const r = rows.filter(r => r.d === d && r.dm === dm).sort((a, b) => a.p - b.p)[0]; return r ? [x(d), y(r.p), r] : null; });
+    let path = "", pen = false;
+    for (const p of pts) { if (!p) { pen = false; continue; } path += (pen ? "L" : "M") + p[0].toFixed(1) + "," + p[1].toFixed(1); pen = true; }
+    svg += `<path d="${path}" fill="none" stroke="${c}" stroke-width="2"/>`;
+    for (const p of pts) if (p) svg += `<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="${c}"><title>${esc(dm)} · ${esc(p[2].d)} · #${p[2].p}</title></circle>`;
+  });
+  $("p-hist").innerHTML = `<label class="muted">Ключ ${state.kw ? "(выбран в фильтре слева)" : ""}</label>
+    <select id="h-kw" style="max-width:420px" ${state.kw ? "disabled" : ""}>${keywords.map(k => `<option ${k === kw ? "selected" : ""}>${esc(k)}</option>`).join("")}</select>
+    ${ds.length < 2 ? '<p class="muted">История появится после второго дня прогонов.</p>' : ""}
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:1100px;margin-top:10px">${svg}<text x="${(W + L) / 2}" y="${H - 6}" text-anchor="middle">дата · ось Y: позиция в выдаче</text></svg>
+    <div class="legend">${domains.map((dm, i) => `<span style="--c:${PALETTE[i % PALETTE.length]}">${esc(dm)}</span>`).join("")}</div>`;
+  $("h-kw").onchange = (e) => { state.histKw = e.target.value; renderHist(); };
+}
+
+function renderBrands(rows) {
+  const urls = [...new Set(rows.map(r => r.u))].filter(u => relOf(u) === 1);
+  const cnt = {};
+  for (const u of urls) for (const b of DATA.labels[u]?.brands || []) cnt[b] = (cnt[b] || 0) + 1;
+  const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 30), max = top[0]?.[1] || 1;
+  $("p-brands").innerHTML = `<p class="muted">На скольких релевантных площадках из выдачи за ${esc(state.date)} упомянут бренд. Это карта того, где уже размещаются конкуренты.</p>
+    ${top.length ? `<table style="max-width:760px">${top.map(([b, n]) => `<tr><td style="width:180px">${esc(b)}</td>
+      <td><div style="background:var(--accent);height:14px;border-radius:3px;width:${(n / max * 100).toFixed(1)}%"></div></td><td class="num" style="width:40px">${n}</td></tr>`).join("")}</table>`
+      : '<p class="muted">Пока нет брендов на релевантных площадках.</p>'}`;
+}
+
+function renderRuns() {
+  $("p-runs").innerHTML = `<div class="tablewrap"><table><tr><th>Прогон</th><th>Статус</th><th>SERP / LLM</th><th>Строк</th><th>Размечено URL</th><th>Ошибок</th><th>Токены in/out</th><th>Стоимость</th></tr>
+    ${DATA.runs.map(r => `<tr><td>${esc(r.run_id)}</td><td>${esc(r.status)}</td><td>${esc(r.serp_provider)} / ${esc(r.llm_provider)}</td>
+      <td class="num">${r.results}</td><td class="num">${r.labeled}</td><td class="num">${r.errors}</td>
+      <td class="num">${r.llm_input_tokens} / ${r.llm_output_tokens}</td><td class="num">$${r.cost.toFixed(4)}</td></tr>`).join("")}</table></div>
+    <h3>Ошибки последнего прогона</h3>${DATA.errors.length ? `<div class="tablewrap"><table><tr><th>Этап</th><th>Объект</th><th>Сообщение</th></tr>
+      ${DATA.errors.map(e => `<tr><td>${esc(e.stage)}</td><td class="url">${esc(e.target)}</td><td>${esc(e.message)}</td></tr>`).join("")}</table></div>` : '<p class="muted">Ошибок нет.</p>'}`;
+}
+
+function render() {
+  const rows = todayRows();
+  renderKpis(rows); renderSerp(rows); renderSites(rows); renderHist(); renderBrands(rows); renderRuns();
+}
+if (!dates.length) document.querySelector("main").innerHTML = "<p>В базе пока нет данных.</p>"; else render();
+</script>
+</body>
+</html>

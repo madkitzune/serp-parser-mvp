@@ -74,6 +74,13 @@ def cmd_export(args, settings, db: Database | None = None) -> int:
     return 0
 
 
+def cmd_site(args, settings) -> int:
+    from .site import build_site
+    path = build_site(Database(settings.db_path), Path(args.out))
+    print(f"Static dashboard written to {path}")
+    return 0
+
+
 def cmd_status(args, settings) -> int:
     db = Database(settings.db_path)
     runs = db.query("SELECT * FROM runs ORDER BY started_at DESC LIMIT ?", (args.n,))
@@ -109,6 +116,9 @@ def main(argv: list[str] | None = None) -> int:
     p_exp.add_argument("--sheets", action="store_true", help="write to Google Sheets")
     p_exp.add_argument("--csv", help="write CSV files to this directory")
 
+    p_site = sub.add_parser("site", help="build the static web dashboard (index.html) for GitHub Pages")
+    p_site.add_argument("--out", default="site", help="output directory (default: site/)")
+
     p_st = sub.add_parser("status", help="show recent runs, cost and errors")
     p_st.add_argument("-n", type=int, default=10)
 
@@ -123,6 +133,8 @@ def main(argv: list[str] | None = None) -> int:
         return cmd_run(args, settings)
     if args.cmd == "export":
         return cmd_export(args, settings)
+    if args.cmd == "site":
+        return cmd_site(args, settings)
     return cmd_status(args, settings)
 
 

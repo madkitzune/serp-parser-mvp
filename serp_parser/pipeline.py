@@ -215,6 +215,10 @@ class Pipeline:
             wanted = {k.lower() for k in keywords_filter}
             keywords = [k for k in keywords if k[0].lower() in wanted]
         stats.keywords = len(keywords)
+        if self.s.serp_provider != "mock" and self.s.llm_provider != "mock":
+            purged = self.db.purge_mock_data()
+            if purged:
+                log.info("Removed data of %d demo runs before the first real run", purged)
         self.db.start_run(stats.run_id, run_date, self.s.serp_provider, self.s.llm_provider)
         log.info("Run %s: %d keywords, SERP=%s, LLM=%s", stats.run_id, len(keywords), self.s.serp_provider,
                  self.s.llm_provider)

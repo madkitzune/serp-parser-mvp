@@ -11,3 +11,4 @@ secrets/
 service_account*.json
 .pytest_cache/
 .streamlit/secrets.toml
+site/

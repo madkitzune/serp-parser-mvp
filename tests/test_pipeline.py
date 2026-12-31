@@ -60,3 +60,25 @@ def test_hallucinated_brands_are_dropped(mock_settings):
                                       + "<p>filler</p>" * 300 + "</body></html>")
     res = LabelResult("affiliate_review", True, 0.9, "", brands=["Betway", "Play OJO", "Jackpot City"])
     assert Pipeline._verify_brands(res, page) == {"Betway", "PlayOJO"}
+
+
+def test_real_run_purges_demo_data(mock_settings):
+    import dataclasses
+    db = Database(mock_settings.db_path)
+    Pipeline(mock_settings, db).run(run_date="2026-12-01", export=False)
+    assert db.purge_mock_data() == 1
+    for table in ("serp_results", "labels", "pages", "runs"):
+        assert _count(db, f"SELECT COUNT(*) FROM {table}") == 0
+
+
+def test_static_site_builds(mock_settings, tmp_path):
+    import json
+    import re
+    from serp_parser.site import build_site
+    db = Database(mock_settings.db_path)
+    Pipeline(mock_settings, db).run(run_date="2026-12-01", export=False)
+    html = build_site(db, tmp_path / "site").read_text(encoding="utf-8")
+    payload = re.search(r"const DATA = (\{.*?\});\n", html, re.S).group(1)
+    data = json.loads(payload.replace("<\\/", "</"))
+    assert data["demo"] is True and len(data["serp"]) == 100
+    assert "</script>" not in payload

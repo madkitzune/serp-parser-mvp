@@ -1,5 +1,7 @@
 # SERP-радар: MVP парсинга SEO-выдачи
 
+**🔗 Дашборд онлайн, без установки:** https://madkitzune.github.io/serp-parser-mvp/ — обновляется после каждого ежедневного прогона.
+
 Каждый день собирает топ-10 мобильной выдачи Google.ca по 10 ключам, сохраняет позиции с историей и для каждого нового URL с помощью LLM определяет: подходит ли сайт для размещения казино-брендов, какие бренды на нём упомянуты и как связаться с владельцем. Результат пишется в SQLite и выгружается в Google Sheets (листы `SERP`, `Sites`, `Position history`). Для менеджера есть веб-дашборд.
 
 ## Как запустить
@@ -21,7 +23,7 @@ streamlit run dashboard/app.py                           # дашборд на h
 
 **Google Sheets:** создать сервисный аккаунт в Google Cloud, включить Sheets API, скачать JSON-ключ в `secrets/service_account.json`, дать email сервисного аккаунта права редактора таблицы, указать `GOOGLE_SHEET_ID` в `.env`.
 
-**Ежедневно:** `.github/workflows/daily.yml` (GitHub Actions, 06:00 по Торонто; ключи в Secrets, база хранится в ветке `data`) или cron со `scripts/run_daily.sh`.
+**Ежедневно:** `.github/workflows/daily.yml` (GitHub Actions, 06:00 по Торонто; ключи в Secrets, база хранится в ветке `data`). После прогона workflow публикует статическую версию дашборда на GitHub Pages (`python -m serp_parser site`). Локально то же самое запускается через cron со `scripts/run_daily.sh`.
 
 Полезные команды: `run --limit 5` (дешёвый пробный прогон), `run --keyword "interac casino"`, `run --csv out/`, `export --sheets`, `status` (последние прогоны, стоимость, ошибки), `pytest`.
 
