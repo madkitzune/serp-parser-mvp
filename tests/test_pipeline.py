@@ -99,3 +99,12 @@ def test_snippet_labels_inherit_same_site_contact(mock_settings):
     assert db.inherit_domain_contacts() == 1
     row = db.query("SELECT contact_email, contact_source FROM labels WHERE url = 'https://a.test/2'")[0]
     assert (row[0], row[1]) == ("ads@a.test", "same_site")
+
+
+def test_empty_service_account_key_gives_clear_error(tmp_path):
+    import pytest
+    from serp_parser.sheets import SheetsConfigError, _load_credentials
+    key = tmp_path / "sa.json"
+    key.write_text("")
+    with pytest.raises(SheetsConfigError, match="GOOGLE_SERVICE_ACCOUNT_JSON"):
+        _load_credentials(str(key))

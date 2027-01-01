@@ -32,8 +32,31 @@ def _write_tab(book: gspread.Spreadsheet, title: str, values: list[list]) -> Non
     ws.format("1:1", {"textFormat": {"bold": True}})
 
 
+class SheetsConfigError(RuntimeError):
+    pass
+
+
+def _load_credentials(path: str) -> Credentials:
+    import json
+    from pathlib import Path
+
+    p = Path(path)
+    raw = p.read_text(encoding="utf-8").strip() if p.exists() else ""
+    if not raw:
+        raise SheetsConfigError(f"service account key {path} is missing or empty "
+                                "(GitHub: set the GOOGLE_SERVICE_ACCOUNT_JSON secret to the whole JSON key file)")
+    try:
+        info = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise SheetsConfigError(f"service account key {path} is not valid JSON ({exc}); paste the whole file, "
+                                "including the outer { }") from exc
+    if info.get("type") != "service_account":
+        raise SheetsConfigError("the JSON key is not a service account key (expected \"type\": \"service_account\")")
+    return Credentials.from_service_account_info(info, scopes=SCOPES)
+
+
 def export_to_sheets(settings: Settings, db: Database) -> str:
-    creds = Credentials.from_service_account_file(settings.google_service_account_file, scopes=SCOPES)
+    creds = _load_credentials(settings.google_service_account_file)
     book = gspread.authorize(creds).open_by_key(settings.google_sheet_id)
 
     _write_tab(book, "SERP", _matrix(SERP_COLUMNS, serp_rows(db)))
