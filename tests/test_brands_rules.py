@@ -36,3 +36,9 @@ def test_urls():
 def test_brand_dedupe():
     from serp_parser.brands import dedupe
     assert dedupe({"Lucky Riches", "Luckyriches", "Lucky Riches Casino", "Betway"}) == {"Lucky Riches Casino", "Betway"}
+
+
+def test_relevance_follows_site_type():
+    from serp_parser.llm import parse_label
+    assert parse_label({"site_type": "other", "relevant": True, "confidence": 0.8, "reason": "x"}).relevant is False
+    assert parse_label({"site_type": "sponsored_media", "relevant": False, "confidence": 0.8, "reason": "x"}).relevant

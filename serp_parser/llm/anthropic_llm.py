@@ -28,9 +28,10 @@ class AnthropicClassifier:
             max_tokens=4000,
             system=system,
             messages=[{"role": "user", "content": user}],
-            # Classification is a short, well-specified task: low effort keeps it fast and cheap.
+            # Medium effort: borderline pages (media sites with casino sections, sponsored content)
+            # were labeled inconsistently at "low"; the extra cost is about a cent per run.
             output_config={
-                "effort": "low",
+                "effort": "medium",
                 "format": {"type": "json_schema", "schema": OUTPUT_SCHEMA},
             },
         )

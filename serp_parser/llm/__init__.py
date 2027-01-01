@@ -30,10 +30,14 @@ class Classifier(Protocol):
 
 
 def parse_label(data: dict, input_tokens: int = 0, output_tokens: int = 0) -> LabelResult:
+    from .prompt import RELEVANT_TYPES
+
     confidence = float(data.get("confidence") or 0)
+    site_type = str(data.get("site_type") or "other")
     return LabelResult(
-        site_type=str(data.get("site_type") or "other"),
-        relevant=bool(data.get("relevant")),
+        site_type=site_type,
+        # One source of truth: relevance follows the site type, so the two can never contradict.
+        relevant=site_type in RELEVANT_TYPES,
         confidence=min(max(confidence, 0.0), 1.0),
         reason=str(data.get("reason") or "").strip(),
         brands=[str(b).strip() for b in data.get("brands") or [] if str(b).strip()],

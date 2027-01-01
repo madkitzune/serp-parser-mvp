@@ -7,7 +7,9 @@ import re
 
 from ..extract import PageData
 
-PROMPT_VERSION = "v5"
+PROMPT_VERSION = "v6"
+
+RELEVANT_TYPES = {"affiliate_review", "sponsored_media"}
 
 SITE_TYPES = [
     "affiliate_review",   # casino reviews, ratings, top lists, bonus comparison sites -> relevant
@@ -30,8 +32,12 @@ bonus/free-spins comparison pages, payment-method casino guides that list and li
 relevant = false for: casino or sportsbook operators themselves (even their own "best games" pages),
 Wikipedia and other encyclopedias, news/media outlets reporting on gambling, forums and Q&A sites,
 government and regulator sites, app stores, and pages unrelated to online casinos.
-A media brand that runs a dedicated casino-review section with ranked casinos and "Play now" links
-counts as affiliate_review.
+A media or sports brand that runs a dedicated casino-review section with ranked casinos and
+"Play now" / "Visit" links (e.g. covers.com, livescore.com, sportsline.com, rotowire.com, sports news sites
+with a /casinos/ section) counts as affiliate_review: it is an affiliate, whoever owns it.
+User-review platforms (Trustpilot) and B2B industry media are "other".
+
+relevant must be true exactly when site_type is affiliate_review or sponsored_media, and false otherwise.
 
 Two cases that need one consistent rule:
 - sponsored_media (relevant = true): a casino ranking on a newspaper or media domain published as
