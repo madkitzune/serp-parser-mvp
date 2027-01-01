@@ -6,50 +6,58 @@
 <title>SERP-радар: площадки для размещения</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;500;700&family=Golos+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #1b1d20;        /* graphite */
-    --panel: #23262a;
-    --raised: #2c3035;
-    --line: #3a3f46;
-    --text: #ece8e1;
-    --muted: #9c9fa5;
-    --brass: #cdae72;     /* the only accent: selection, focus, key numbers */
-    --yes: #93b49b;
-    --no: #c78e84;
-    --unk: #8c96a3;
-    --display: "Unbounded", "Arial Black", sans-serif;
-    --ui: "Golos Text", "Segoe UI", Roboto, sans-serif;
+    --bg: #15171a;        /* graphite */
+    --panel: #1e2125;
+    --raised: #282c31;
+    --line: #30353b;
+    --text: #e9eaec;
+    --muted: #8d939b;
+    --accent: #aaa6dc;    /* muted lilac: selection, focus, key numbers */
+    --yes: #8fc1a0;
+    --no: #d38f86;
+    --unk: #8a94a0;
+    --ui: "Onest", "Segoe UI", Roboto, sans-serif;
+    --display: var(--ui);
+    --brass: var(--accent);
   }
   * { box-sizing: border-box; }
   html { background: var(--bg); }
-  body { margin: 0; color: var(--text); font: 15px/1.5 var(--ui); font-feature-settings: "tnum" 1; }
-  a { color: var(--brass); text-underline-offset: 3px; }
+  body { margin: 0; color: var(--text); font: 14px/1.55 var(--ui); font-feature-settings: "tnum" 1; }
+  a { color: var(--accent); text-underline-offset: 3px; text-decoration-thickness: 1px; }
   button, select, input { font: inherit; color: inherit; }
-  :focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
-  .wrap { max-width: 1320px; margin: 0 auto; padding: 0 32px; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 0 28px; }
 
-  .top { display: flex; align-items: baseline; justify-content: space-between; gap: 24px; padding: 22px 0 0; flex-wrap: wrap; }
-  .brand { font: 500 15px/1 var(--display); letter-spacing: .02em; }
-  .brand small { font: 400 13px var(--ui); color: var(--muted); margin-left: 12px; letter-spacing: 0; }
-  .toplinks { display: flex; gap: 20px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 20px 0; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 15px; }
+  .brand i { width: 30px; height: 30px; border-radius: 9px; background: linear-gradient(145deg, #3a3f47, #23272c); box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
+    display: grid; place-items: center; font-style: normal; color: var(--accent); font-size: 14px; }
+  .brand small { display: block; font-weight: 400; font-size: 12px; color: var(--muted); }
+  .toplinks { display: flex; gap: 18px; font-size: 13px; color: var(--muted); flex-wrap: wrap; align-items: center; }
 
-  .hero { padding: 48px 0 36px; }
-  .hero h1 { margin: 0; font: 300 clamp(28px, 3.9vw, 52px)/1.1 var(--display); letter-spacing: -.02em; max-width: 24ch; }
-  .hero h1 b { font-weight: 700; color: var(--brass); }
-  .hero p { margin: 18px 0 0; color: var(--muted); max-width: 66ch; }
-  .demo { margin-top: 22px; padding: 12px 16px; border-left: 3px solid var(--brass); background: var(--panel); max-width: 72ch; }
+  .hero { padding: 8px 0 24px; }
+  .hero h1 { margin: 0 0 4px; font-size: 22px; font-weight: 600; letter-spacing: -.01em; }
+  .hero p { margin: 0; color: var(--muted); max-width: 80ch; }
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 20px; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; }
+  .stat:first-child { background: linear-gradient(150deg, #2c2b3d 0%, #1f2126 70%); border-color: #3b3a52; }
+  .stat span { display: block; color: var(--muted); font-size: 13px; }
+  .stat b { display: block; font-size: 30px; font-weight: 600; line-height: 1.15; margin-top: 6px; letter-spacing: -.02em; }
+  .stat:first-child b { color: var(--accent); }
+  .stat small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .demo { margin-top: 16px; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); max-width: 80ch; }
 
-  nav.views { display: flex; gap: 2px; border-bottom: 1px solid var(--line); overflow-x: auto; }
-  nav.views button { background: none; border: 0; padding: 14px 18px 12px; cursor: pointer; color: var(--muted);
-    border-bottom: 2px solid transparent; white-space: nowrap; font-weight: 500; }
-  nav.views button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--brass); }
+  nav.views { display: inline-flex; gap: 4px; padding: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow-x: auto; max-width: 100%; }
+  nav.views button { background: none; border: 0; padding: 8px 16px; cursor: pointer; color: var(--muted); border-radius: 10px; white-space: nowrap; font-weight: 500; }
+  nav.views button[aria-selected="true"] { color: var(--text); background: var(--raised); box-shadow: inset 0 1px 0 rgba(255,255,255,.05); }
   nav.views button:hover { color: var(--text); }
 
   .filters { display: flex; flex-wrap: wrap; align-items: end; gap: 14px 22px; padding: 18px 0 22px; }
   .field { display: grid; gap: 6px; font-size: 12px; color: var(--muted); }
-  select, input[type=search] { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; min-width: 190px; }
+  select, input[type=search] { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; min-width: 190px; }
   .seg { display: inline-flex; flex-wrap: wrap; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 3px; }
   .seg button { border: 0; background: none; padding: 6px 12px; border-radius: 7px; cursor: pointer; color: var(--muted); }
   .seg button[aria-pressed="true"] { background: var(--raised); color: var(--text); }
@@ -59,20 +67,21 @@
   .hint { color: var(--muted); font-size: 13px; margin: 0 0 14px; max-width: 80ch; }
 
   .sites { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px; align-items: start; }
-  .list { border-top: 1px solid var(--line); }
+  .list { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 6px; }
   .row { width: 100%; display: grid; grid-template-columns: 14px minmax(0, 1fr) auto; gap: 14px; align-items: center; text-align: left;
-    background: none; border: 0; border-bottom: 1px solid var(--line); padding: 14px 10px; cursor: pointer; }
+    background: none; border: 0; border-radius: 12px; padding: 12px 14px; cursor: pointer; }
   .row:hover { background: var(--panel); }
-  .row[aria-current="true"] { background: var(--raised); box-shadow: inset 3px 0 0 var(--brass); }
+  .row[aria-current="true"] { background: var(--raised); box-shadow: inset 0 0 0 1px #3d4149; }
+  .row + .row { margin-top: 2px; }
   .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
   .dot.yes { background: var(--yes); } .dot.no { background: var(--no); } .dot.unk { border: 2px solid var(--unk); }
   .row .name { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .row .meta { display: block; color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .row .pos { text-align: right; font-size: 12px; color: var(--muted); white-space: nowrap; }
-  .row .pos b { display: block; font: 500 18px/1.1 var(--display); color: var(--text); }
+  .row .pos b { display: block; font-size: 17px; font-weight: 600; line-height: 1.1; color: var(--text); }
 
-  .detail { position: sticky; top: 16px; background: var(--panel); border-radius: 16px; padding: 26px 28px; }
-  .detail h2 { margin: 0; font: 500 24px/1.2 var(--display); word-break: break-word; }
+  .detail { position: sticky; top: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 22px 24px; }
+  .detail h2 { margin: 0; font-size: 20px; font-weight: 600; line-height: 1.25; word-break: break-word; }
   .verdict { display: inline-block; margin: 14px 0 4px; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; }
   .verdict.yes { background: rgba(147,180,155,.16); color: var(--yes); }
   .verdict.no { background: rgba(199,142,132,.16); color: var(--no); }
@@ -89,16 +98,16 @@
   .small { font-size: 12px; color: var(--muted); }
 
   .kwgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 22px; }
-  .kw { background: var(--panel); border-radius: 14px; padding: 18px 20px 10px; }
-  .kw h3 { margin: 0 0 10px; font: 500 16px/1.3 var(--display); }
+  .kw { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 18px 20px 10px; }
+  .kw h3 { margin: 0 0 10px; font-size: 15px; font-weight: 600; line-height: 1.3; }
   .kw ol { list-style: none; margin: 0; padding: 0; }
   .kw li { display: grid; grid-template-columns: 26px 12px minmax(0,1fr); gap: 10px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); }
-  .kw li .p { font: 500 14px var(--display); color: var(--muted); }
+  .kw li .p { font-weight: 600; color: var(--muted); }
   .kw li a { color: var(--text); text-decoration: none; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .kw li a:hover { color: var(--brass); }
   .kw li .t { display: block; color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-  .chart { background: var(--panel); border-radius: 16px; padding: 18px 18px 14px; }
+  .chart { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 18px 18px 14px; }
   .chart svg { width: 100%; height: auto; display: block; }
   .chart text { fill: var(--muted); font: 12px var(--ui); }
   .legend { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
@@ -118,7 +127,7 @@
   table.log td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
   table.log td.n { text-align: right; }
   .tablewrap { overflow-x: auto; }
-  .subhead { font: 500 16px var(--display); margin: 34px 0 10px; }
+  .subhead { font-size: 16px; font-weight: 600; margin: 34px 0 10px; }
 
   footer { color: var(--muted); font-size: 12px; padding: 24px 0 40px; border-top: 1px solid var(--line); max-width: 100ch; }
 
@@ -129,26 +138,23 @@
     .detail dl { grid-template-columns: 1fr; gap: 2px 0; } .detail dd { margin-bottom: 10px; }
     .kwgrid { grid-template-columns: 1fr; }
     .bar { grid-template-columns: 120px 1fr 30px; }
-    .hero { padding: 32px 0 24px; }
-    .brand small { display: block; margin: 8px 0 0; }
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .stat b { font-size: 24px; }
     select, input[type=search] { min-width: 0; width: 100%; } .field { flex: 1 1 100%; }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .hero h1 { animation: rise .7s cubic-bezier(.2,.7,.2,1) both; }
-    @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
   }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="brand">SERP-радар <small>Google.ca, мобильная выдача, 10 запросов</small></div>
+    <div class="brand"><i aria-hidden="true">S</i><div>SERP-радар<small>Google.ca, мобильная выдача, 10 запросов</small></div></div>
     <div class="toplinks"><span id="updated"></span><span id="sheetlink"></span><a id="repo" target="_blank" rel="noopener">Код на GitHub</a></div>
   </header>
 
   <div class="hero">
-    <h1 id="headline">Загружаю данные</h1>
-    <p id="subline"></p>
+    <h1 id="headline">Площадки для размещения</h1>
+    <p id="subline">Загружаю данные</p>
+    <div class="stats" id="stats"></div>
     <div class="demo" id="demo" hidden>Это демонстрационные данные из тестовых файлов. Реальная выдача появится после того, как в настройках репозитория будут добавлены ключи API.</div>
   </div>
 
@@ -235,9 +241,16 @@ function renderHero(rows) {
   const urls = [...new Set(rows.map(r => r.u))];
   const ok = urls.filter(u => rel(u) === 1);
   const contact = ok.filter(u => DATA.labels[u]?.contact_email || DATA.labels[u]?.contact_url);
+  const email = ok.filter(u => DATA.labels[u]?.contact_email);
   const okDomains = new Set(ok.map(u => rows.find(r => r.u === u).dm));
-  $("headline").innerHTML = `<b>${plural(ok.length, "страница", "страницы", "страниц")}</b> из выдачи подходят для размещения. <span style="display:block">У ${contact.length} есть контакт.</span>`;
-  $("subline").textContent = `${fmtDate(S.date)} в топ-10 по десяти запросам было ${plural(urls.length, "адрес", "адреса", "адресов")} с ${plural(new Set(rows.map(r => r.dm)).size, "сайта", "сайтов", "сайтов")}. Подходящие страницы принадлежат ${plural(okDomains.size, "сайту", "сайтам", "сайтам")}.`;
+  const allDomains = new Set(rows.map(r => r.dm));
+  $("subline").textContent = `Топ-10 по десяти запросам за ${fmtDate(S.date)}. Каждый сайт проверен: можно ли купить на нём размещение и как связаться с владельцем.`;
+  const card = (label, n, note) => `<div class="stat"><span>${label}</span><b>${n}</b><small>${note}</small></div>`;
+  $("stats").innerHTML =
+    card("Подходят для размещения", ok.length, `из ${plural(urls.length, "страницы", "страниц", "страниц")} в выдаче`) +
+    card("С контактом", contact.length, "email или страница контактов") +
+    card("С email", email.length, "можно писать сразу") +
+    card("Подходящих сайтов", okDomains.size, `из ${plural(allDomains.size, "сайта", "сайтов", "сайтов")} в выдаче`);
 }
 
 function siteIndex(rows) {
@@ -297,7 +310,7 @@ function renderSerp(rows) {
   }).join("");
 }
 
-const PAL = ["#cdae72","#93b49b","#8fa8c8","#c78e84","#b9a3c9","#d9cfb0","#7fb5b0","#d1a0a0","#a7b87a","#e0b98a","#9aa5b1","#c2b280"];
+const PAL = ["#aaa6dc","#93b49b","#8fa8c8","#c78e84","#b9a3c9","#d9cfb0","#7fb5b0","#d1a0a0","#a7b87a","#e0b98a","#9aa5b1","#c2b280"];
 function renderHist() {
   const kw = S.kw || S.histKw || keywords[0];
   const ds = [...new Set(DATA.serp.map(r => r.d))].sort().slice(-30);
@@ -308,7 +321,7 @@ function renderHist() {
   const x = (d) => L + (ds.length < 2 ? (W - L - R) / 2 : ds.indexOf(d) * (W - L - R) / (ds.length - 1));
   const y = (p) => T + (p - 1) * (H - T - B) / 9;
   let g = "";
-  for (let p = 1; p <= 10; p++) g += `<line x1="${L}" x2="${W - R}" y1="${y(p)}" y2="${y(p)}" stroke="#30343a"/><text x="${L - 12}" y="${y(p) + 4}" text-anchor="end">${p}</text>`;
+  for (let p = 1; p <= 10; p++) g += `<line x1="${L}" x2="${W - R}" y1="${y(p)}" y2="${y(p)}" stroke="#2a2e33"/><text x="${L - 12}" y="${y(p) + 4}" text-anchor="end">${p}</text>`;
   const step = Math.max(1, Math.ceil(ds.length / 8));
   ds.forEach((d, i) => { if (i % step === 0 || i === ds.length - 1) g += `<text x="${x(d)}" y="${H - 12}" text-anchor="middle">${esc(fmtDate(d))}</text>`; });
   doms.forEach((dm, i) => {
@@ -318,7 +331,7 @@ function renderHist() {
     let path = "", pen = false;
     for (const p of pts) { if (!p) { pen = false; continue; } path += (pen ? "L" : "M") + p[0].toFixed(1) + "," + p[1].toFixed(1); pen = true; }
     g += `<path d="${path}" fill="none" stroke="${c}" stroke-width="2.2" stroke-linejoin="round"/>`;
-    for (const p of pts) if (p) g += `<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="${c}" stroke="#23262a" stroke-width="2"><title>${esc(dm)}: ${p[2]} место, ${esc(fmtDate(p[3]))}</title></circle>`;
+    for (const p of pts) if (p) g += `<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="${c}" stroke="#1e2125" stroke-width="2"><title>${esc(dm)}: ${p[2]} место, ${esc(fmtDate(p[3]))}</title></circle>`;
   });
   $("v-hist").innerHTML = `${S.kw ? `<p class="hint">Запрос выбран в фильтре выше: ${esc(kw)}.</p>` :
       `<div class="filters" style="padding-top:0"><label class="field">Запрос для графика<select id="h-kw">${keywords.map(k => `<option ${k === kw ? "selected" : ""}>${esc(k)}</option>`).join("")}</select></label></div>`}
