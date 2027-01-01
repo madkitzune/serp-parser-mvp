@@ -63,4 +63,17 @@ def export_to_sheets(settings: Settings, db: Database) -> str:
     _write_tab(book, "Sites", _matrix(SITE_COLUMNS, site_rows(db)))
     header, hist = position_history(db)
     _write_tab(book, "Position history", _matrix(header, hist))
+    _drop_default_empty_tab(book)
     return book.url
+
+
+DEFAULT_TAB_NAMES = {"Sheet1", "Лист1", "Аркуш1", "Лист 1", "Feuille 1"}
+
+
+def _drop_default_empty_tab(book: gspread.Spreadsheet) -> None:
+    """A new spreadsheet opens on its empty default tab, which makes the export look empty. Remove it."""
+    for ws in book.worksheets():
+        if ws.title in DEFAULT_TAB_NAMES and not any(ws.get_values("A1:C3")):
+            book.del_worksheet(ws)
+    ours = [book.worksheet(t) for t in ("SERP", "Sites", "Position history")]
+    book.reorder_worksheets(ours + [w for w in book.worksheets() if w.title not in {o.title for o in ours}])
