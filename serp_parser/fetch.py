@@ -20,7 +20,7 @@ from .urls import hostname
 log = logging.getLogger(__name__)
 
 _BLOCK_MARKERS = re.compile(
-    r"(cf-chl|challenge-platform|just a moment\.\.\.|attention required|access denied|"
+    r"(cf-chl|challenge-platform|just a moment|attention required|access denied|"
     r"captcha|are you a robot|enable javascript and cookies|performing security verification|"
     r"verify you are human|checking your browser|cf-turnstile|ddos protection by)",
     re.I,
@@ -57,7 +57,7 @@ def looks_blocked(html: str) -> bool:
         return True
     head = html[:20000]
     visible = re.sub(r"<[^>]+>", " ", re.sub(r"(?is)<(script|style)[^>]*>.*?</\1>", " ", head))
-    return bool(_BLOCK_MARKERS.search(head)) and len(visible.split()) < 300
+    return bool(_BLOCK_MARKERS.search(head)) and len(visible.split()) < 600
 
 
 class PageFetcher:
