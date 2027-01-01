@@ -7,7 +7,7 @@ import re
 
 from ..extract import PageData
 
-PROMPT_VERSION = "v4"
+PROMPT_VERSION = "v5"
 
 SITE_TYPES = [
     "affiliate_review",   # casino reviews, ratings, top lists, bonus comparison sites -> relevant
@@ -54,12 +54,16 @@ contact. Use an empty string when there is no suitable candidate. Never invent a
 
 confidence: 0..1, how sure you are about `relevant`.
 reason: one or two short sentences in {language} explaining the decision, citing what you saw on the page.
+page_blocked: true if the provided content is not the real page (bot check such as Cloudflare
+"Just a moment...", access denied / geo-block, error or empty page). Still fill the other fields
+from the SERP title/snippet and the domain, with confidence <= 0.5.
 Never leave reason empty. If the page content is empty or an error page, say so and set confidence <= 0.3.
 """
 
 OUTPUT_SCHEMA: dict = {
     "type": "object",
     "properties": {
+        "page_blocked": {"type": "boolean"},
         "site_type": {"type": "string", "enum": SITE_TYPES},
         "relevant": {"type": "boolean"},
         "confidence": {"type": "number"},
@@ -68,7 +72,7 @@ OUTPUT_SCHEMA: dict = {
         "contact_email": {"type": "string"},
         "contact_url": {"type": "string"},
     },
-    "required": ["site_type", "relevant", "confidence", "reason", "brands", "contact_email", "contact_url"],
+    "required": ["page_blocked", "site_type", "relevant", "confidence", "reason", "brands", "contact_email", "contact_url"],
     "additionalProperties": False,
 }
 

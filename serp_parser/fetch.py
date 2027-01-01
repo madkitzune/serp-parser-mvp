@@ -21,7 +21,8 @@ log = logging.getLogger(__name__)
 
 _BLOCK_MARKERS = re.compile(
     r"(cf-chl|challenge-platform|just a moment\.\.\.|attention required|access denied|"
-    r"captcha|are you a robot|enable javascript and cookies)",
+    r"captcha|are you a robot|enable javascript and cookies|performing security verification|"
+    r"verify you are human|checking your browser|cf-turnstile|ddos protection by)",
     re.I,
 )
 

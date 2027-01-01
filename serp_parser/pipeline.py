@@ -70,7 +70,7 @@ class Pipeline:
         for keyword, _cluster in keywords:
             try:
                 results, raw = provider.search(keyword)
-                stats.serp_requests += 1
+                stats.serp_requests += 1 + (1 if "page_2" in raw else 0)
                 if not results:
                     raise RuntimeError("provider returned 0 organic results")
                 self.db.replace_serp_snapshot(keyword, stats.run_date, stats.run_id, provider.name, raw,
@@ -190,6 +190,18 @@ class Pipeline:
         res = self._classify(classifier, sys_prompt,
                              build_user_message(data, *serp, emails, contact_urls, self.s.llm_max_chars))
         self._count(stats, res)
+        if res.page_blocked:
+            # The downloader got a bot wall that looked like a page. Record it as a failed fetch.
+            with self._lock:
+                self.db.conn.execute("UPDATE pages SET fetch_status = 'fetch_failed', error = ? WHERE url = ?",
+                                     (f"{page.method}: content is a bot check / error page", url))
+                self.db.conn.commit()
+                self.db.log_error(stats.run_id, "fetch", url, f"{page.method}: bot check / error page")
+                self.db.upsert_label({**base, "relevant": int(res.relevant), "site_type": res.site_type,
+                                      "confidence": min(res.confidence, 0.5),
+                                      "reason": f"Страница закрыта защитой от ботов. Оценка по сниппету: {res.reason}",
+                                      "label_source": "snippet"})
+            return None
 
         verified_brands = self._verify_brands(res, data)
         resolved: list[dict] = []
@@ -248,7 +260,8 @@ class Pipeline:
 
     # -- orchestration -----------------------------------------------------------
     def run(self, run_date: str | None = None, export: bool = True, label: bool = True,
-            keywords_filter: list[str] | None = None, label_limit: int | None = None) -> RunStats:
+            keywords_filter: list[str] | None = None, label_limit: int | None = None,
+            collect: bool = True) -> RunStats:
         run_date = run_date or today(self.s.timezone)
         stats = RunStats(run_id=f"{run_date}-{uuid.uuid4().hex[:8]}", run_date=run_date)
         keywords = load_keywords(self.s.keywords_file)
@@ -265,7 +278,13 @@ class Pipeline:
                  self.s.llm_provider)
         status = "failed"
         try:
-            self.collect_serp(stats, keywords)
+            if collect:
+                self.collect_serp(stats, keywords)
+            else:  # relabel-only: reuse the latest stored SERP, no paid SERP requests
+                latest = self.db.query("SELECT MAX(run_date) AS d FROM serp_results")[0]["d"]
+                stats.run_date = latest or run_date
+                stats.results = self.db.query("SELECT COUNT(*) FROM serp_results WHERE run_date = ?",
+                                              (stats.run_date,))[0][0]
             if label:
                 self.label_new_urls(stats, limit=label_limit)
             if export:

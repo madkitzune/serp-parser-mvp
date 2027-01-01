@@ -5,7 +5,12 @@ name: daily-serp-run
 on:
   schedule:
     - cron: "0 11 * * *"   # every day 11:00 UTC (06:00 Toronto)
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      relabel_only:
+        description: "Only re-label the latest SERP (no SerpApi requests)"
+        type: boolean
+        default: false
   push:
     branches: [main]
 
@@ -62,7 +67,7 @@ jobs:
           GOOGLE_SHEET_ID: ${{ secrets.GOOGLE_SHEET_ID }}
           GOOGLE_SERVICE_ACCOUNT_FILE: secrets/service_account.json
           USE_PLAYWRIGHT_FALLBACK: "true"
-        run: python -m serp_parser run
+        run: python -m serp_parser run ${{ inputs.relabel_only && '--relabel-only' || '' }}
 
       - name: Demo data if the database is empty
         if: github.event_name == 'push'

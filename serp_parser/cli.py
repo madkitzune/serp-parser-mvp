@@ -39,7 +39,7 @@ def cmd_run(args, settings) -> int:
     db = Database(settings.db_path)
     stats = Pipeline(settings, db).run(
         run_date=args.date, export=not args.dry_run, label=not args.skip_llm,
-        keywords_filter=args.keyword, label_limit=args.limit,
+        keywords_filter=args.keyword, label_limit=args.limit, collect=not args.relabel_only,
     )
     cost = estimate_cost(settings.serp_provider, settings.llm_provider, stats.serp_requests,
                          stats.llm_input_tokens, stats.llm_output_tokens)
@@ -111,6 +111,8 @@ def main(argv: list[str] | None = None) -> int:
     p_run.add_argument("--keyword", action="append", help="run only this keyword (repeatable)")
     p_run.add_argument("--limit", type=int, help="label at most N new URLs (for a cheap test run)")
     p_run.add_argument("--csv", help="also write CSV files to this directory")
+    p_run.add_argument("--relabel-only", action="store_true",
+                       help="skip SERP collection, only (re)label URLs of the latest stored SERP")
 
     p_exp = sub.add_parser("export", help="re-export the database without collecting anything")
     p_exp.add_argument("--sheets", action="store_true", help="write to Google Sheets")

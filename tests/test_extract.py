@@ -38,3 +38,11 @@ def test_affiliate_detection():
 def test_write_for_us_beats_generic_contact():
     links = [Link("https://s.com/contact", "Contact", "s.com"), Link("https://s.com/write-for-us", "Write for us", "s.com")]
     assert sorted(links, key=contact_page_priority)[0].href.endswith("write-for-us")
+
+
+def test_cloudflare_challenge_is_detected():
+    from serp_parser.fetch import looks_blocked
+    cf = "<html><head><title>Just a moment...</title></head><body>" + "<div>x</div>" * 400 + \
+         "<p>Performing security verification</p></body></html>"
+    assert looks_blocked(cf)
+    assert not looks_blocked("<html><body>" + "<p>Real casino review text here.</p>" * 200 + "</body></html>")

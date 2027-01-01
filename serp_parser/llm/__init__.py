@@ -17,6 +17,7 @@ class LabelResult:
     brands: list[str] = field(default_factory=list)
     contact_email: str = ""
     contact_url: str = ""
+    page_blocked: bool = False
     input_tokens: int = 0
     output_tokens: int = 0
 
@@ -38,6 +39,7 @@ def parse_label(data: dict, input_tokens: int = 0, output_tokens: int = 0) -> La
         brands=[str(b).strip() for b in data.get("brands") or [] if str(b).strip()],
         contact_email=str(data.get("contact_email") or "").strip(),
         contact_url=str(data.get("contact_url") or "").strip(),
+        page_blocked=bool(data.get("page_blocked")),
         input_tokens=input_tokens,
         output_tokens=output_tokens,
     )

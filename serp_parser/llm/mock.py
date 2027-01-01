@@ -32,7 +32,7 @@ class MockClassifier:
         emails = meta.get("candidate_emails") or []
         urls = meta.get("candidate_contact_urls") or []
         return LabelResult(
-            site_type=site_type, relevant=relevant, confidence=0.6 if relevant else 0.55,
+            page_blocked=False, site_type=site_type, relevant=relevant, confidence=0.6 if relevant else 0.55,
             reason=f"[mock] {reason}", brands=find_known_brands(blob) if text else [],
             contact_email=emails[0] if emails else "", contact_url=urls[0] if urls else "",
         )
