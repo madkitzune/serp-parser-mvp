@@ -14,8 +14,8 @@
     --raised: #282c31;
     --line: #30353b;
     --text: #e9eaec;
-    --muted: #8d939b;
-    --accent: #aaa6dc;    /* muted lilac: selection, focus, key numbers */
+    --muted: #a9afb7;
+    --accent: #dfe2e6;    /* light graphite: focus, selection */
     --yes: #3fd68a;
     --no: #ff6b5e;
     --unk: #e0b44f;
@@ -26,7 +26,8 @@
   * { box-sizing: border-box; }
   html { background: var(--bg); }
   body { margin: 0; color: var(--text); font: 14px/1.55 var(--ui); font-feature-settings: "tnum" 1; }
-  a { color: var(--accent); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  a { color: var(--text); text-decoration-color: #6b727b; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  a:hover { text-decoration-color: var(--text); }
   button, select, input { font: inherit; color: inherit; }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .wrap { max-width: 1480px; margin: 0 auto; padding: 0 28px; }
@@ -35,36 +36,50 @@
   .brand { display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 15px; }
   .brand i { width: 30px; height: 30px; border-radius: 9px; background: linear-gradient(145deg, #3a3f47, #23272c); box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
     display: grid; place-items: center; font-style: normal; color: var(--accent); font-size: 14px; }
-  .brand small { display: block; font-weight: 400; font-size: 12px; color: var(--muted); }
+  .brand small { display: block; font-weight: 400; font-size: 13px; color: var(--muted); }
   .toplinks { display: flex; gap: 18px; font-size: 13px; color: var(--muted); flex-wrap: wrap; align-items: center; }
 
-  .hero { padding: 0 0 18px; }
-  .hero h1 { margin: 0 0 4px; font-size: 22px; font-weight: 600; letter-spacing: -.01em; }
-  .hero p { margin: 0; color: var(--muted); max-width: 80ch; }
-  .stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
-  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 12px 16px; }
-  .stat:first-child { background: linear-gradient(150deg, #173327 0%, #1e2125 75%); border-color: #25573f; }
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 28px; align-items: end; padding: 0 0 16px; }
+  .hero h1 { margin: 0 0 2px; font-size: 20px; font-weight: 600; letter-spacing: -.01em; }
+  .hero p { margin: 0; color: var(--muted); }
+  .stats { display: flex; gap: 12px; flex-wrap: wrap; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 10px 18px; min-width: 200px; }
+  .stat.main { background: linear-gradient(150deg, #173327 0%, #1e2125 80%); border-color: #25573f; }
   .stat span { display: block; color: var(--muted); font-size: 13px; }
-  .stat b { display: block; font-size: 26px; font-weight: 600; line-height: 1.15; margin-top: 6px; letter-spacing: -.02em; }
-  .stat:first-child b { color: var(--yes); }
-  .stat small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
-  .demo { margin-top: 16px; padding: 12px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); max-width: 80ch; }
+  .stat b { display: block; font-size: 28px; font-weight: 600; line-height: 1.1; margin-top: 2px; letter-spacing: -.02em; }
+  .stat.main b { color: var(--yes); }
+  .stat small { display: block; color: var(--muted); font-size: 13px; }
+  .facts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px 22px; color: var(--muted); font-size: 14px; }
+  .facts b { color: var(--text); font-weight: 600; }
+  .demo { grid-column: 1 / -1; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); }
+  .btn { display: inline-flex; align-items: center; gap: 6px; background: var(--raised); border: 1px solid #3a3f46; border-radius: 10px; padding: 6px 12px; cursor: pointer; color: var(--text); text-decoration: none; font-size: 13px; font-weight: 500; }
+  .btn:hover { background: #32373d; }
+  .chk { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); cursor: pointer; padding-bottom: 8px; }
+  input[type=checkbox] { accent-color: #3fd68a; width: 16px; height: 16px; cursor: pointer; }
+  .review { display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: rgba(224,180,79,.15); color: var(--unk); white-space: nowrap; }
+  tr.done td { opacity: .5; } tr.done td.w { opacity: 1; }
+  .pages { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 6px; }
+  .pages td { padding: 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; white-space: normal; }
+  .pages td + td { padding-left: 14px; }
+  .fbox > summary { display: none; }
+  .legend-line { color: var(--muted); font-size: 14px; margin: 0 0 10px; }
+  .legend-line .badge { margin: 0 4px; }
 
   nav.views { display: inline-flex; gap: 4px; padding: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow-x: auto; max-width: 100%; }
   nav.views button { background: none; border: 0; padding: 8px 16px; cursor: pointer; color: var(--muted); border-radius: 10px; white-space: nowrap; font-weight: 500; }
   nav.views button[aria-selected="true"] { color: var(--text); background: var(--raised); box-shadow: inset 0 1px 0 rgba(255,255,255,.05); }
   nav.views button:hover { color: var(--text); }
 
-  .filters { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 18px; padding: 14px 0 14px; }
-  .field { display: grid; gap: 6px; font-size: 12px; color: var(--muted); }
-  select, input[type=search] { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; min-width: 190px; }
+  .filters { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 16px; padding: 12px 0 12px; }
+  .field { display: grid; gap: 6px; font-size: 13px; color: var(--muted); }
+  select, input[type=search] { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 7px 12px; min-width: 170px; }
   .seg { display: inline-flex; flex-wrap: wrap; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 3px; }
   .seg button { border: 0; background: none; padding: 6px 12px; border-radius: 7px; cursor: pointer; color: var(--muted); }
   .seg button[aria-pressed="true"] { background: var(--raised); color: var(--text); }
 
   section.view { display: none; padding-bottom: 64px; }
   section.view.on { display: block; }
-  .hint { color: var(--muted); font-size: 13px; margin: 0 0 14px; max-width: 80ch; }
+  .hint { color: var(--muted); font-size: 14px; margin: 0 0 14px; max-width: 80ch; }
 
   .sites { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px; align-items: start; }
   .list { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 6px; }
@@ -95,21 +110,22 @@
   .mini { width: 100%; border-collapse: collapse; font-size: 14px; }
   .mini td { padding: 6px 0; border-bottom: 1px solid var(--line); }
   .mini td.n { text-align: right; padding-left: 12px; }
-  .small { font-size: 12px; color: var(--muted); }
+  .small { font-size: 13px; color: var(--muted); }
 
   .stab { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13.5px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
-  .stab th { text-align: left; font-weight: 500; font-size: 12px; color: var(--muted); padding: 10px 12px; border-bottom: 1px solid var(--line); background: #1a1d21; position: sticky; top: 0; white-space: nowrap; }
-  .stab td { padding: 8px 12px; white-space: nowrap; border-bottom: 1px solid #272b30; vertical-align: middle; }
+  .stab th { text-align: left; font-weight: 500; font-size: 13px; color: var(--muted); padding: 8px 10px; border-bottom: 1px solid var(--line); background: #1a1d21; position: sticky; top: 0; line-height: 1.25; vertical-align: bottom; }
+  .stab td { padding: 8px 10px; white-space: nowrap; border-bottom: 1px solid #272b30; vertical-align: middle; }
   .stab tr.r { cursor: pointer; }
   .stab tr.r:hover td { background: #23272c; }
   .stab tr.r.open td { background: var(--raised); }
   .stab td.n { text-align: right; white-space: nowrap; }
+  .stab td.v .review { display: table; margin: 4px 0 0; }
   .stab .dm { font-weight: 600; white-space: nowrap; }
-  .stab .ttl { display: block; color: var(--muted); font-size: 12px; max-width: 30ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .stab .br { max-width: 30ch; overflow: hidden; text-overflow: ellipsis; }
-  .stab .em { max-width: 24ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .stab .no-c { color: #5d636b; }
-  .badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .stab .ttl { display: block; color: var(--muted); font-size: 13px; max-width: 22ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .stab .br { max-width: 22ch; overflow: hidden; text-overflow: ellipsis; }
+  .stab .em { max-width: 22ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .stab .no-c { color: #7d848c; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; }
   .badge.yes { background: rgba(63,214,138,.14); color: var(--yes); } .badge.no { background: rgba(255,107,94,.13); color: var(--no); } .badge.unk { background: rgba(224,180,79,.13); color: var(--unk); }
   .badge .dot { width: 7px; height: 7px; }
   .stab tr.x td { background: #1a1d21; padding: 0; white-space: normal; }
@@ -125,7 +141,7 @@
   .kw li .p { font-weight: 600; color: var(--muted); }
   .kw li a { color: var(--text); text-decoration: none; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .kw li a:hover { color: var(--brass); }
-  .kw li .t { display: block; color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .kw li .t { display: block; color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   .chart { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 18px 18px 14px; }
   .chart svg { width: 100%; height: auto; display: block; }
@@ -143,17 +159,36 @@
   .bar .n { text-align: right; color: var(--muted); }
 
   table.log { width: 100%; border-collapse: collapse; font-size: 14px; }
-  table.log th { text-align: left; font-weight: 500; color: var(--muted); font-size: 12px; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  table.log th { text-align: left; font-weight: 500; color: var(--muted); font-size: 13px; padding: 8px 10px; border-bottom: 1px solid var(--line); }
   table.log td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
   table.log td.n { text-align: right; }
   .tablewrap { overflow-x: auto; }
   .subhead { font-size: 16px; font-weight: 600; margin: 34px 0 10px; }
 
-  footer { color: var(--muted); font-size: 12px; padding: 24px 0 40px; border-top: 1px solid var(--line); max-width: 100ch; }
+  footer { color: var(--muted); font-size: 13px; padding: 24px 0 40px; border-top: 1px solid var(--line); max-width: 100ch; }
 
   @media (max-width: 960px) {
     .wrap { padding: 0 18px; }
-    .stab tr.x .detail { grid-template-columns: 1fr; }
+    .stab tr.x .detail { grid-template-columns: 1fr; padding: 14px; }
+    .hero { grid-template-columns: 1fr; padding-bottom: 10px; gap: 10px; }
+    .hero p, .facts, #updated, .brand small, .legend-line { display: none; }
+    .top { padding: 14px 0 10px; gap: 10px; }
+    .toplinks { gap: 12px; }
+    .stat { padding: 8px 14px; } .stat b { font-size: 22px; }
+    .fbox { margin: 10px 0; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 0 12px; }
+    .fbox > summary { display: block; padding: 10px 0; cursor: pointer; font-weight: 500; }
+    .fbox .filters { padding-top: 0; }
+    .stat { min-width: 0; flex: 1 1 140px; }
+    .tabwrap { overflow: visible; }
+    .stab, .stab tbody { display: block; background: none; border: 0; }
+    .stab thead { display: none; }
+    .stab tr.r { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 8px; }
+    .stab tr.r td { display: block; padding: 0; border: 0; background: none !important; text-align: left; white-space: normal; }
+    .stab tr.r td.w { grid-row: span 2; align-self: center; }
+    .stab tr.r td:nth-child(n+4)::before { content: attr(data-l) ": "; color: var(--muted); }
+    .stab tr.r td:nth-child(n+4) { grid-column: 2; font-size: 13px; }
+    .stab tr.r td.br { max-width: none; } .stab .ttl { max-width: none; }
+    .stab tr.x { display: block; margin: -4px 0 10px; } .stab tr.x td { display: block; border-radius: 0 0 14px 14px; }
     .detail { position: static; padding: 20px; }
     .detail dl { grid-template-columns: 1fr; gap: 2px 0; } .detail dd { margin-bottom: 10px; }
     .kwgrid { grid-template-columns: 1fr; }
@@ -169,13 +204,13 @@
 <div class="wrap">
   <header class="top">
     <div class="brand"><i aria-hidden="true">S</i><div>SERP-радар<small>Google.ca, мобильная выдача, 10 запросов</small></div></div>
-    <div class="toplinks"><span id="updated"></span><span id="sheetlink"></span><a id="repo" target="_blank" rel="noopener">Код на GitHub</a></div>
+    <div class="toplinks"><span id="updated"></span><span id="sheetlink"></span><button class="btn" id="csv" type="button">Скачать список CSV</button><a id="repo" target="_blank" rel="noopener">Код на GitHub</a></div>
   </header>
 
   <div class="hero">
-    <h1 id="headline">Площадки для размещения</h1>
-    <p id="subline">Загружаю данные</p>
+    <div><h1 id="headline">Площадки для размещения</h1><p id="subline">Загружаю данные</p></div>
     <div class="stats" id="stats"></div>
+    <div class="facts" id="facts"></div>
     <div class="demo" id="demo" hidden>Это демонстрационные данные из тестовых файлов. Реальная выдача появится после того, как в настройках репозитория будут добавлены ключи API.</div>
   </div>
 
@@ -187,6 +222,7 @@
     <button role="tab" data-v="runs" aria-selected="false">Журнал запусков</button>
   </nav>
 
+  <details class="fbox" id="fbox" open><summary>Фильтры</summary>
   <div class="filters">
     <label class="field">Дата выдачи<select id="f-date"></select></label>
     <label class="field">Поисковый запрос<select id="f-kw"></select></label>
@@ -194,15 +230,18 @@
       <div class="seg" id="f-rel" role="group" aria-label="Фильтр по пригодности">
         <button data-r="all" aria-pressed="true">Все</button>
         <button data-r="1" aria-pressed="false">Подходят</button>
+        <button data-r="r" aria-pressed="false">Проверить вручную</button>
         <button data-r="0" aria-pressed="false">Не подходят</button>
         <button data-r="u" aria-pressed="false">Не проверены</button>
       </div>
     </div>
     <label class="field">Домен<input type="search" id="f-dom" placeholder="например, casino.ca"></label>
+    <label class="chk"><input type="checkbox" id="f-todo"> Скрыть сайты, которым уже написали</label>
   </div>
+  </details>
 
   <section class="view on" id="v-sites">
-    <p class="hint">«Подходит» значит, что на сайте можно купить размещение: это обзорник, рейтинг или спонсорская статья в СМИ. Нажмите на строку, чтобы увидеть причину оценки, все бренды и позиции по запросам.</p>
+    <p class="legend-line">Одна строка на сайт. <span class="review">проверить вручную</span> значит, что модель не уверена. Нажмите на строку, чтобы увидеть страницы сайта и причину оценки. Отметка «Написали» сохраняется в этом браузере.</p>
     <div class="tabwrap" id="site-list"></div>
   </section>
   <section class="view" id="v-serp"><p class="hint">Топ-10 мобильной выдачи по каждому запросу. Цвет точки показывает, подходит ли сайт для размещения.</p><div class="kwgrid" id="kw-grid"></div></section>
@@ -236,17 +275,22 @@ const verdictText = (r) => r === 1 ? "Подходит" : r === 0 ? "Не под
 
 const dates = [...new Set(DATA.serp.map(r => r.d))].sort().reverse();
 const keywords = DATA.keywords.length ? DATA.keywords.map(k => k.keyword) : [...new Set(DATA.serp.map(r => r.k))];
-const S = { view: "sites", date: dates[0], kw: "", rel: "all", dom: "", site: null, histKw: "", hidden: new Set() };
+const DONE = new Set(JSON.parse(localStorage.getItem("serp-written") || "[]"));
+const saveDone = () => localStorage.setItem("serp-written", JSON.stringify([...DONE]));
+const S = { todo: false, view: "sites", date: dates[0], kw: "", rel: "all", dom: "", site: null, histKw: "", hidden: new Set() };
 
 $("repo").href = DATA.repo_url;
 $("updated").textContent = "Обновлено " + new Date(DATA.generated_at).toLocaleString("ru-RU", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
-if (DATA.sheet_url) $("sheetlink").innerHTML = ext(DATA.sheet_url, "Google-таблица");
+if (DATA.sheet_url) $("sheetlink").innerHTML = ext(DATA.sheet_url, "Открыть Google-таблицу");
 $("demo").hidden = !DATA.demo;
 $("f-date").innerHTML = dates.map(d => `<option value="${esc(d)}">${esc(fmtDate(d))}</option>`).join("");
 $("f-kw").innerHTML = '<option value="">Все запросы</option>' + keywords.map(k => `<option>${esc(k)}</option>`).join("");
 
 $("f-date").onchange = (e) => { S.date = e.target.value; render(); };
 $("f-kw").onchange = (e) => { S.kw = e.target.value; render(); };
+if (matchMedia("(max-width: 960px)").matches) $("fbox").open = false;
+$("f-todo").onchange = (e) => { S.todo = e.target.checked; render(); };
+$("csv").onclick = () => downloadCsv();
 $("f-dom").oninput = (e) => { S.dom = e.target.value.trim().toLowerCase(); render(); };
 $("f-rel").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; S.rel = b.dataset.r;
   $("f-rel").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); render(); };
@@ -254,36 +298,51 @@ document.querySelector("nav.views").onclick = (e) => { const b = e.target.closes
   document.querySelectorAll("nav.views button").forEach(x => x.setAttribute("aria-selected", x === b));
   document.querySelectorAll("section.view").forEach(s => s.classList.toggle("on", s.id === "v-" + S.view)); };
 
-const passRel = (u) => S.rel === "all" || (S.rel === "u" ? rel(u) === null : rel(u) === +S.rel);
+const needsReview = (u) => { const l = DATA.labels[u]; return rel(u) === 1 && (l.label_source === "snippet" || (l.confidence ?? 0) < 0.7 || !(l.brands || []).length); };
+const passRel = (u) => S.rel === "all" || (S.rel === "u" ? rel(u) === null : S.rel === "r" ? needsReview(u) : rel(u) === +S.rel);
 const passDom = (dm) => !S.dom || dm.toLowerCase().includes(S.dom);
 const dayRows = () => DATA.serp.filter(r => r.d === S.date);
 
 function renderHero(rows) {
-  const urls = [...new Set(rows.map(r => r.u))];
-  const ok = urls.filter(u => rel(u) === 1);
-  const contact = ok.filter(u => DATA.labels[u]?.contact_email || DATA.labels[u]?.contact_url);
-  const email = ok.filter(u => DATA.labels[u]?.contact_email);
-  const okDomains = new Set(ok.map(u => rows.find(r => r.u === u).dm));
-  const allDomains = new Set(rows.map(r => r.dm));
-  $("subline").textContent = `Топ-10 по десяти запросам за ${fmtDate(S.date)}. Каждый сайт проверен: можно ли купить на нём размещение и как связаться с владельцем.`;
-  const card = (label, n, note) => `<div class="stat"><span>${label}</span><b>${n}</b><small>${note}</small></div>`;
+  const all = groupSites(rows);
+  const ok = all.filter(x => x.r === 1), email = ok.filter(x => x.email), page = ok.filter(x => !x.email && x.curl);
+  $("subline").textContent = `Мобильная выдача Google.ca, топ-10 по десяти запросам за ${fmtDate(S.date)}.`;
   $("stats").innerHTML =
-    card("Подходят для размещения", ok.length, `из ${plural(urls.length, "страницы", "страниц", "страниц")} в выдаче`) +
-    card("С контактом", contact.length, "email или страница контактов") +
-    card("С email", email.length, "можно писать сразу") +
-    card("Подходящих сайтов", okDomains.size, `из ${plural(allDomains.size, "сайта", "сайтов", "сайтов")} в выдаче`) +
-    card("Не подходят", urls.filter(u => rel(u) === 0).length, `ещё ${urls.filter(u => rel(u) === null).length} не проверено`);
+    `<div class="stat main"><span>Подходят для размещения</span><b>${plural(ok.length, "сайт", "сайта", "сайтов")}</b></div>` +
+    `<div class="stat"><span>Из них с email</span><b>${plural(email.length, "сайт", "сайта", "сайтов")}</b></div>`;
+  $("facts").innerHTML = `<span>Ещё у <b>${page.length}</b> есть только страница контактов</span>
+    <span>Проверить вручную: <b>${ok.filter(x => x.review).length}</b></span>
+    <span>Не подходят: <b>${all.filter(x => x.r === 0).length}</b></span>
+    <span>Всего в выдаче <b>${plural(all.length, "сайт", "сайта", "сайтов")}</b> и ${plural(new Set(rows.map(r => r.u)).size, "страница", "страницы", "страниц")}</span>
+    ${DONE.size ? `<span>Уже написали: <b>${all.filter(x => DONE.has(x.dm)).length}</b></span>` : ""}`;
 }
 
-function siteIndex(rows) {
+function groupSites(rows) {
   const by = new Map();
   for (const r of rows) {
     if (S.kw && r.k !== S.kw) continue;
-    const s = by.get(r.u) || { u: r.u, dm: r.dm, t: r.t, best: 99, kws: [] };
-    s.best = Math.min(s.best, r.p); s.kws.push([r.k, r.p]); by.set(r.u, s);
+    const g = by.get(r.dm) || { dm: r.dm, pages: new Map(), kws: new Set(), best: 99 };
+    const pg = g.pages.get(r.u) || { u: r.u, t: r.t, kws: [] };
+    pg.kws.push([r.k, r.p]); g.pages.set(r.u, pg); g.kws.add(r.k); g.best = Math.min(g.best, r.p); by.set(r.dm, g);
   }
-  return [...by.values()].filter(s => passRel(s.u) && passDom(s.dm))
-    .sort((a, b) => ((rel(b.u) ?? -.5) - (rel(a.u) ?? -.5)) || (b.kws.length - a.kws.length) || (a.best - b.best));
+  return [...by.values()].map(g => {
+    const pages = [...g.pages.values()], urls = pages.map(p => p.u), L = (u) => DATA.labels[u] || {};
+    const rs = urls.map(rel), okU = urls.filter(u => rel(u) === 1);
+    const r = rs.includes(1) ? 1 : rs.includes(0) ? 0 : null;
+    const main = (okU.length ? okU : urls).slice().sort((a, b) => (L(b).confidence ?? 0) - (L(a).confidence ?? 0))[0];
+    const brands = [...new Set(urls.flatMap(u => L(u).brands || []))];
+    return { ...g, pages, urls, r, main, brands, kwN: g.kws.size,
+      review: r === 1 && okU.every(needsReview),
+      email: urls.map(u => L(u).contact_email).find(Boolean) || "",
+      curl: urls.map(u => L(u).contact_url).find(Boolean) || "",
+      type: L(main).site_type, conf: L(main).confidence };
+  });
+}
+
+function siteIndex(rows) {
+  const pass = (g) => S.rel === "all" || (S.rel === "u" ? g.r === null : S.rel === "r" ? g.review : g.r === +S.rel);
+  return groupSites(rows).filter(g => pass(g) && passDom(g.dm) && !(S.todo && DONE.has(g.dm)))
+    .sort((a, b) => ((b.r ?? -.5) - (a.r ?? -.5)) || (a.review - b.review) || (b.kwN - a.kwN) || (a.best - b.best));
 }
 
 const SHORT = { affiliate_review: "Обзорник", sponsored_media: "Спонсорская статья", parasite_seo: "Подселённая страница", casino_operator: "Казино",
@@ -293,42 +352,58 @@ const VERD = (r) => r === 1 ? "Подходит" : r === 0 ? "Не подход�
 function renderSites(rows) {
   const sites = siteIndex(rows);
   if (!sites.length) { $("site-list").innerHTML = '<p class="hint" style="padding:16px 0">Под эти фильтры ничего не подходит. Очистите поле «Домен» или выберите «Все».</p>'; return; }
-  const body = sites.map(s => {
-    const l = DATA.labels[s.u] || {}, r = rel(s.u), br = l.brands || [];
-    const open = s.u === S.site;
-    const row = `<tr class="r${open ? " open" : ""}" data-u="${esc(s.u)}" tabindex="0" aria-expanded="${open}">
-      <td><span class="badge ${cls(r)}"><span class="dot ${cls(r)}"></span>${VERD(r)}</span></td>
-      <td><span class="dm">${esc(s.dm)}</span><span class="ttl">${esc(s.t || s.u)}</span></td>
-      <td>${esc(SHORT[l.site_type] || "нет оценки")}</td>
-      <td class="n">${s.best}</td><td class="n">${s.kws.length}</td>
-      <td class="em">${l.contact_email ? `<a href="mailto:${esc(l.contact_email)}" onclick="event.stopPropagation()">${esc(l.contact_email)}</a>` : '<span class="no-c">нет</span>'}</td>
-      <td>${l.contact_url ? `<a href="${esc(l.contact_url)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">открыть</a>` : '<span class="no-c">нет</span>'}</td>
-      <td class="br" title="${esc(br.join(', '))}">${br.length ? esc(br.slice(0, 3).join(", ")) + (br.length > 3 ? ` <span class="small">и ещё ${br.length - 3}</span>` : "") : '<span class="no-c">нет</span>'}</td>
-      <td class="n">${l.confidence == null ? "" : Math.round(l.confidence * 100) + "%"}</td></tr>`;
-    return row + (open ? `<tr class="x"><td colspan="9">${detailHtml(s)}</td></tr>` : "");
+  const body = sites.map(g => {
+    const open = g.dm === S.site, done = DONE.has(g.dm), br = g.brands;
+    const row = `<tr class="r${open ? " open" : ""}${done ? " done" : ""}" data-d="${esc(g.dm)}" tabindex="0" aria-expanded="${open}">
+      <td class="w" data-l="Написали"><input type="checkbox" data-w="${esc(g.dm)}" ${done ? "checked" : ""} aria-label="Уже написали ${esc(g.dm)}"></td>
+      <td class="v" data-l="Вердикт"><span class="badge ${cls(g.r)}"><span class="dot ${cls(g.r)}"></span>${VERD(g.r)}</span>${g.review ? '<span class="review" title="Низкая уверенность, оценка по сниппету или на странице не найдены бренды">проверить вручную</span>' : ""}</td>
+      <td data-l="Сайт"><span class="dm">${esc(g.dm)}</span><span class="ttl">${g.pages.length > 1 ? plural(g.pages.length, "страница", "страницы", "страниц") + " в выдаче" : esc(g.pages[0].t || g.pages[0].u)}</span></td>
+      <td data-l="Тип">${esc(SHORT[g.type] || "нет оценки")}</td>
+      <td class="n" data-l="Лучшая позиция">${g.best}</td><td class="n" data-l="Запросов в топ-10">${g.kwN} из ${keywords.length}</td>
+      <td class="em" data-l="Email">${g.email ? `<a href="mailto:${esc(g.email)}">${esc(g.email)}</a>` : '<span class="no-c">не найден</span>'}</td>
+      <td data-l="Контакты">${g.curl ? `<a href="${esc(g.curl)}" target="_blank" rel="noopener noreferrer">открыть</a>` : '<span class="no-c">не найдена</span>'}</td>
+      <td class="br" data-l="Бренды" title="${esc(br.join(", "))}">${br.length ? esc(br.slice(0, 2).join(", ")) + (br.length > 2 ? ` <span class="small">+${br.length - 2}</span>` : "") : '<span class="no-c">не найдены</span>'}</td>
+      <td class="n" data-l="Уверенность модели">${g.conf == null ? "" : Math.round(g.conf * 100) + "%"}</td></tr>`;
+    return row + (open ? `<tr class="x"><td colspan="10">${detailHtml(g)}</td></tr>` : "");
   }).join("");
-  $("site-list").innerHTML = `<table class="stab"><thead><tr><th>Вердикт</th><th>Сайт и страница</th><th>Тип</th><th style="text-align:right" title="Лучшая позиция в выдаче">Место</th><th style="text-align:right" title="В скольких запросах страница в топ-10">Запросов</th><th>Email</th><th>Контакты</th><th>Бренды на странице</th><th style="text-align:right">Увер.</th></tr></thead><tbody>${body}</tbody></table>`;
+  $("site-list").innerHTML = `<table class="stab"><thead><tr><th title="Отметьте, когда написали владельцу">Уже<br>написали</th><th>Вердикт</th><th>Сайт</th><th>Тип сайта</th>
+    <th style="text-align:right" title="Самое высокое место сайта в топ-10">Лучшая<br>позиция</th><th style="text-align:right" title="По скольким из десяти запросов сайт есть в топ-10">Запросов<br>в топ-10</th>
+    <th>Email</th><th>Страница<br>контактов</th><th>Бренды казино</th><th style="text-align:right" title="Насколько модель уверена в вердикте">Уверенность<br>модели</th></tr></thead><tbody>${body}</tbody></table>`;
   $("site-list").querySelectorAll("tr.r").forEach(tr => {
-    const go = () => { S.site = S.site === tr.dataset.u ? null : tr.dataset.u; renderSites(dayRows()); };
-    tr.onclick = go; tr.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } };
+    const go = () => { S.site = S.site === tr.dataset.d ? null : tr.dataset.d; renderSites(dayRows()); };
+    tr.onclick = (e) => { if (e.target.closest("a,input")) return; go(); };
+    tr.onkeydown = (e) => { if (e.target === tr && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); go(); } };
   });
+  $("site-list").querySelectorAll("input[data-w]").forEach(c => c.onchange = () => {
+    c.checked ? DONE.add(c.dataset.w) : DONE.delete(c.dataset.w); saveDone(); render(); });
 }
 
-function detailHtml(s) {
-  const l = DATA.labels[s.u] || {}, aff = DATA.aff[s.u] || [];
+function detailHtml(g) {
+  const l = DATA.labels[g.main] || {};
+  const aff = [...new Set(g.urls.flatMap(u => DATA.aff[u] || []).map(a => a.brand || a.final_domain).filter(Boolean))];
   return `<div class="detail"><div class="c1">
-    <div class="small" style="word-break:break-all">${ext(s.u, s.t || s.u)}</div>
-    <p class="why">${esc(l.reason || "Оценки пока нет.")}</p>
+    <h3 style="margin-top:0">Почему такая оценка</h3>
+    <p class="why" style="margin-top:0">${esc(l.reason || "Оценки пока нет.")}</p>
     <dl>
-      <dt>Контакт</dt><dd>${l.contact_url ? ext(l.contact_url) : "не найден"}${CONTACT_SRC[l.contact_source] ? `<div class="small">${esc(CONTACT_SRC[l.contact_source])}</div>` : ""}</dd>
-      <dt>Все бренды</dt><dd>${(l.brands || []).length ? `<div class="tags">${l.brands.map(b => `<span class="tag">${esc(b)}</span>`).join("")}</div>` : "не найдены"}</dd>
+      <dt>Контакт</dt><dd>${g.email ? `<a href="mailto:${esc(g.email)}">${esc(g.email)}</a><br>` : ""}${g.curl ? ext(g.curl) : g.email ? "" : "не найден"}${CONTACT_SRC[l.contact_source] ? `<div class="small">${esc(CONTACT_SRC[l.contact_source])}</div>` : ""}</dd>
+      <dt>Все бренды</dt><dd>${g.brands.length ? `<div class="tags">${g.brands.map(b => `<span class="tag">${esc(b)}</span>`).join("")}</div>` : "не найдены"}</dd>
       <dt>Как оценено</dt><dd>${esc(SOURCE[l.label_source] || "нет данных")}${l.labeled_at ? `, ${esc(fmtDate(l.labeled_at.slice(0, 10)))}` : ""}</dd>
-    </dl></div><div>
-    <h3 style="margin-top:0">Позиции ${esc(fmtDate(S.date))}</h3>
-    <table class="mini">${s.kws.sort((a, b) => a[1] - b[1]).map(([k, p]) => `<tr><td>${esc(k)}</td><td class="n">${p} место</td></tr>`).join("")}</table>
-    ${aff.length ? `<h3>Куда ведут партнёрские кнопки</h3><table class="mini">${aff.map(a =>
-      `<tr><td>${esc(a.anchor || "ссылка")}</td><td class="n">${esc(a.brand || a.final_domain || "не удалось проверить")}</td></tr>`).join("")}</table>` : ""}
+    </dl>
+    ${aff.length ? `<h3>Партнёрские кнопки ведут на</h3><div class="tags">${aff.map(a => `<span class="tag">${esc(a)}</span>`).join("")}</div>` : ""}
+  </div><div>
+    <h3 style="margin-top:0">Страницы сайта в выдаче ${esc(fmtDate(S.date))}</h3>
+    <table class="pages">${g.pages.map(p => { const r = rel(p.u);
+      return `<tr><td><span class="dot ${cls(r)}" role="img" aria-label="${VERD(r)}"></span></td><td>${ext(p.u, p.t || p.u)}<div class="small">${p.kws.sort((a, b) => a[1] - b[1]).map(([k, n]) => `${esc(k)}: ${n} место`).join("<br>")}</div></td></tr>`; }).join("")}</table>
   </div></div>`;
+}
+
+function downloadCsv() {
+  const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const head = ["Сайт", "Вердикт", "Проверить вручную", "Тип сайта", "Лучшая позиция", "Запросов в топ-10", "Email", "Страница контактов", "Бренды", "Уверенность", "Уже написали", "Страницы"];
+  const lines = siteIndex(dayRows()).map(g => [g.dm, VERD(g.r), g.review ? "да" : "", TYPE[g.type] || "", g.best, g.kwN, g.email, g.curl,
+    g.brands.join(", "), g.conf == null ? "" : Math.round(g.conf * 100) + "%", DONE.has(g.dm) ? "да" : "", g.urls.join(" ")].map(q).join(","));
+  const blob = new Blob(["\ufeff" + [head.map(q).join(","), ...lines].join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `ploshchadki-${S.date}.csv`; a.click(); URL.revokeObjectURL(a.href);
 }
 
 function renderSerp(rows) {
@@ -340,7 +415,7 @@ function renderSerp(rows) {
   }).join("");
 }
 
-const PAL = ["#aaa6dc","#93b49b","#8fa8c8","#c78e84","#b9a3c9","#d9cfb0","#7fb5b0","#d1a0a0","#a7b87a","#e0b98a","#9aa5b1","#c2b280"];
+const PAL = ["#7fc4f0","#93b49b","#8fa8c8","#c78e84","#b9a3c9","#d9cfb0","#7fb5b0","#d1a0a0","#a7b87a","#e0b98a","#9aa5b1","#c2b280"];
 function renderHist() {
   const kw = S.kw || S.histKw || keywords[0];
   const ds = [...new Set(DATA.serp.map(r => r.d))].sort().slice(-30);

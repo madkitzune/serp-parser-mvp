@@ -17,6 +17,14 @@ from .db import Database
 TEMPLATE = PROJECT_ROOT / "serp_parser" / "site_template.html"
 
 
+def _sheet_url() -> str:
+    url = os.getenv("PUBLIC_SHEET_URL", "").strip()
+    sheet_id = os.getenv("GOOGLE_SHEET_ID", "").strip()
+    if not url and sheet_id:
+        url = f"https://docs.google.com/spreadsheets/d/{sheet_id}/edit"
+    return url
+
+
 def collect(db: Database) -> dict:
     serp = [dict(r) for r in db.query(
         "SELECT run_date AS d, keyword AS k, position AS p, url AS u, domain AS dm, title AS t "
@@ -45,7 +53,7 @@ def collect(db: Database) -> dict:
     return {
         "generated_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
         "demo": demo,
-        "sheet_url": os.getenv("PUBLIC_SHEET_URL", "").strip(),
+        "sheet_url": _sheet_url(),
         "repo_url": os.getenv("REPO_URL", "https://github.com/madkitzune/serp-parser-mvp"),
         "keywords": keywords, "serp": serp, "labels": labels, "aff": aff, "runs": runs, "errors": errors,
     }

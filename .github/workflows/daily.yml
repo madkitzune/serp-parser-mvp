@@ -77,6 +77,7 @@ jobs:
       - name: Build web dashboard
         env:
           PUBLIC_SHEET_URL: ${{ vars.PUBLIC_SHEET_URL }}
+          GOOGLE_SHEET_ID: ${{ secrets.GOOGLE_SHEET_ID }}
           REPO_URL: ${{ github.server_url }}/${{ github.repository }}
         run: python -m serp_parser site --out site
 
