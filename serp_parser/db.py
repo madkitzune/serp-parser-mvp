@@ -80,7 +80,7 @@ CREATE TABLE IF NOT EXISTS labels (
     brands         TEXT,          -- JSON list of brand names verified in page text
     contact_email  TEXT,
     contact_url    TEXT,
-    contact_source TEXT,          -- page | contact_page | url_only | none
+    contact_source TEXT,          -- page | contact_page | url_only | same_site | none
     label_source   TEXT,          -- llm | rule | fetch_failed
     llm_provider   TEXT,
     llm_model      TEXT,
@@ -155,6 +155,25 @@ class Database:
         sql = f"UPDATE runs SET status = ?, finished_at = ?{', ' + cols if cols else ''} WHERE run_id = ?"
         with self.tx() as c:
             c.execute(sql, (status, utcnow(), *counters.values(), run_id))
+
+    def inherit_domain_contacts(self) -> int:
+        """Pages we could not download get the contact found on another page of the same site."""
+        with self.tx() as c:
+            cur = c.execute(
+                """
+                UPDATE labels AS l SET
+                    contact_email = src.contact_email, contact_url = src.contact_url, contact_source = 'same_site'
+                FROM (
+                    SELECT p.domain, MAX(l2.contact_email) AS contact_email, MAX(l2.contact_url) AS contact_url
+                    FROM labels l2 JOIN pages p ON p.url = l2.url
+                    WHERE l2.label_source = 'llm' AND (l2.contact_email IS NOT NULL OR l2.contact_url IS NOT NULL)
+                    GROUP BY p.domain
+                ) AS src, pages AS pg
+                WHERE pg.url = l.url AND pg.domain = src.domain
+                  AND l.label_source = 'snippet' AND l.contact_email IS NULL AND l.contact_url IS NULL
+                """
+            )
+            return cur.rowcount
 
     def purge_mock_data(self) -> int:
         """Drop everything produced by demo (mock) runs, so real data never mixes with fixtures."""

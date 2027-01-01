@@ -82,3 +82,20 @@ def test_static_site_builds(mock_settings, tmp_path):
     data = json.loads(payload.replace("<\\/", "</"))
     assert data["demo"] is True and len(data["serp"]) == 100
     assert "</script>" not in payload
+
+
+def test_snippet_labels_inherit_same_site_contact(mock_settings):
+    db = Database(mock_settings.db_path)
+    db.upsert_page({"url": "https://a.test/1", "domain": "a.test", "final_url": None, "fetch_status": "ok",
+                    "fetch_method": "httpx", "http_status": 200, "title": None, "error": None})
+    db.upsert_page({"url": "https://a.test/2", "domain": "a.test", "final_url": None, "fetch_status": "fetch_failed",
+                    "fetch_method": None, "http_status": 403, "title": None, "error": "403"})
+    base = {"relevant": 1, "site_type": "affiliate_review", "confidence": 0.9, "reason": "x", "brands": [],
+            "contact_url": None, "llm_provider": "mock", "llm_model": "m", "prompt_version": "v"}
+    db.upsert_label({**base, "url": "https://a.test/1", "contact_email": "ads@a.test", "contact_source": "page",
+                     "label_source": "llm"})
+    db.upsert_label({**base, "url": "https://a.test/2", "contact_email": None, "contact_source": "none",
+                     "label_source": "snippet"})
+    assert db.inherit_domain_contacts() == 1
+    row = db.query("SELECT contact_email, contact_source FROM labels WHERE url = 'https://a.test/2'")[0]
+    assert (row[0], row[1]) == ("ads@a.test", "same_site")

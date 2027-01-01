@@ -104,3 +104,20 @@ def occurs_in(name: str, text_lower: str) -> bool:
 def find_known_brands(text: str) -> list[str]:
     text_lower = text.lower()
     return sorted({b.name for b in BRANDS if occurs_in(b.name, text_lower)})
+
+
+def _key(name: str) -> str:
+    key = re.sub(r"[^a-z0-9]", "", name.lower())
+    return re.sub(r"(online)?casino$", "", key) or key
+
+
+def dedupe(names) -> set[str]:
+    """'Lucky Riches' / 'Luckyriches' / 'Lucky Riches Casino' -> one entry (the longest spelling wins)."""
+    best: dict[str, str] = {}
+    for n in names:
+        k = _key(n)
+        if len(k) < 3:
+            continue
+        if k not in best or len(n) > len(best[k]):
+            best[k] = n
+    return set(best.values())

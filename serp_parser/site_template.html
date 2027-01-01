@@ -61,7 +61,8 @@
       <option value="0">Нерелевантные</option><option value="u">Не определено</option></select>
     <label for="f-dom">Поиск по домену</label><input id="f-dom" placeholder="например, casino.org">
     <p class="muted" style="margin-top:22px">Релевантен = обзорник, рейтинг или бонус-агрегатор, где можно купить размещение.
-      Операторы казино, Википедия, СМИ, форумы и регуляторы помечаются как нерелевантные.</p>
+      Спонсорские рейтинги в СМИ тоже релевантны: издание продаёт такие места.
+      Операторы казино, Википедия, новости, форумы, регуляторы и казино-страницы на чужих (захваченных) доменах — нет.</p>
   </aside>
   <main>
     <div class="kpis" id="kpis"></div>
@@ -82,7 +83,7 @@ const DATA = /*__DATA__*/null;
 const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const link = (u, text) => /^https?:\/\//.test(u || "") ? `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(text ?? u)}</a>` : esc(text ?? u ?? "—");
-const TYPE = { affiliate_review:"Обзорник / рейтинг", casino_operator:"Казино-оператор", news_media:"Новости / СМИ",
+const TYPE = { affiliate_review:"Обзорник / рейтинг", sponsored_media:"Спонсорский материал в СМИ", parasite_seo:"Чужой/захваченный домен", casino_operator:"Казино-оператор", news_media:"Новости / СМИ",
   encyclopedia:"Энциклопедия", forum:"Форум", government:"Госсайт", regulator:"Регулятор", social:"Соцсеть",
   video_platform:"Видео", app_store:"Магазин приложений", other:"Другое" };
 const LABEL_SRC = { llm:"LLM", rule:"правило (без LLM)", snippet:"по сниппету: страница не загрузилась" };

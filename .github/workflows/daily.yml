@@ -32,6 +32,11 @@ jobs:
 
       - run: pip install -r requirements.txt
 
+      # Headless Chromium: last fallback for pages that block plain HTTP clients.
+      - name: Install browser
+        if: github.event_name != 'push'
+        run: pip install playwright && python -m playwright install --with-deps chromium
+
       # The SQLite database (source of truth, position history) lives on the `data` branch.
       - name: Restore database
         run: |
@@ -56,6 +61,7 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           GOOGLE_SHEET_ID: ${{ secrets.GOOGLE_SHEET_ID }}
           GOOGLE_SERVICE_ACCOUNT_FILE: secrets/service_account.json
+          USE_PLAYWRIGHT_FALLBACK: "true"
         run: python -m serp_parser run
 
       - name: Demo data if the database is empty

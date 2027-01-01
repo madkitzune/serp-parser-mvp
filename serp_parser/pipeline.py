@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import logging
 import threading
+import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
@@ -102,22 +103,45 @@ class Pipeline:
             with ThreadPoolExecutor(max_workers=max(1, self.s.fetch_concurrency)) as pool:
                 futures = {pool.submit(self._label_one, row["url"], row["domain"], snippets.get(row["url"], ("", "")),
                                        classifier, fetcher, resolver, stats): row["url"] for row in todo}
+                retry: list[dict] = []
                 for fut in as_completed(futures):
                     url = futures[fut]
                     try:
-                        fut.result()
-                        stats.labeled += 1
+                        if fut.result() == "retry":
+                            retry.append(next(r for r in todo if r["url"] == url))
+                        else:
+                            stats.labeled += 1
                     except Exception as exc:  # noqa: BLE001
                         stats.errors += 1
                         self.db.log_error(stats.run_id, "llm", url, f"{type(exc).__name__}: {exc}")
                         log.error("Label %s failed: %s", url, exc)
+
+            # Second chance for pages that failed to download: one at a time, after a pause.
+            # Many blocks are rate limits (ours or Jina's) that a slower retry gets through.
+            if retry:
+                log.info("Retrying %d pages that failed to download", len(retry))
+            for row in retry:
+                url = row["url"]
+                time.sleep(0 if self.s.serp_provider == "mock" else 3)
+                try:
+                    self._label_one(url, row["domain"], snippets.get(url, ("", "")), classifier, fetcher, resolver,
+                                    stats, final_attempt=True)
+                    stats.labeled += 1
+                except Exception as exc:  # noqa: BLE001
+                    stats.errors += 1
+                    self.db.log_error(stats.run_id, "llm", url, f"{type(exc).__name__}: {exc}")
+                    log.error("Label %s failed: %s", url, exc)
+            inherited = self.db.inherit_domain_contacts()
+            if inherited:
+                log.info("Filled contacts for %d pages from other pages of the same site", inherited)
         finally:
             fetcher.close()
             if resolver:
                 resolver.close()
 
     def _label_one(self, url: str, domain: str, serp: tuple[str, str], classifier: Classifier,
-                   fetcher, resolver: RedirectResolver | None, stats: RunStats) -> None:
+                   fetcher, resolver: RedirectResolver | None, stats: RunStats,
+                   final_attempt: bool = False) -> str | None:
         base = {"url": url, "llm_provider": classifier.provider, "llm_model": classifier.model,
                 "prompt_version": PROMPT_VERSION, "brands": [], "contact_email": None,
                 "contact_url": None, "contact_source": "none"}
@@ -129,6 +153,8 @@ class Pipeline:
             return
 
         page = fetcher.fetch(url)
+        if not page.ok and not final_attempt:
+            return "retry"
         with self._lock:
             self.db.upsert_page({"url": url, "domain": domain, "final_url": page.final_url,
                                  "fetch_status": page.status, "fetch_method": page.method,
@@ -139,7 +165,7 @@ class Pipeline:
             # We never saw the page: classify from the SERP snippet only, flag it, retry next run.
             with self._lock:
                 self.db.log_error(stats.run_id, "fetch", url, page.error or "fetch failed")
-            res = classifier.classify(sys_prompt, build_snippet_message(url, *serp))
+            res = self._classify(classifier, sys_prompt, build_snippet_message(url, *serp))
             self._count(stats, res)
             with self._lock:
                 self.db.upsert_label({**base, "relevant": int(res.relevant), "site_type": res.site_type,
@@ -147,7 +173,7 @@ class Pipeline:
                                       "reason": f"Страница не загрузилась ({(page.error or '')[:80]}). "
                                                 f"Оценка по сниппету: {res.reason}",
                                       "label_source": "snippet"})
-            return
+            return None
 
         data = extract(page.final_url or url, page.html)
         with self._lock:
@@ -161,7 +187,8 @@ class Pipeline:
             contact_source = "contact_page"
         contact_urls = [l.href for l in contact_links[:5]]
 
-        res = classifier.classify(sys_prompt, build_user_message(data, *serp, emails, contact_urls, self.s.llm_max_chars))
+        res = self._classify(classifier, sys_prompt,
+                             build_user_message(data, *serp, emails, contact_urls, self.s.llm_max_chars))
         self._count(stats, res)
 
         verified_brands = self._verify_brands(res, data)
@@ -184,6 +211,20 @@ class Pipeline:
             })
             if resolved:
                 self.db.replace_affiliate_links(url, resolved)
+        return None
+
+    def _classify(self, classifier: Classifier, system: str, user: str) -> LabelResult:
+        """One retry when the model returns an unusable label (empty reason / zero confidence)."""
+        res = classifier.classify(system, user)
+        if not res.reason or res.confidence <= 0:
+            log.warning("Empty label from %s, asking again", classifier.provider)
+            res2 = classifier.classify(system, user)
+            res2.input_tokens += res.input_tokens
+            res2.output_tokens += res.output_tokens
+            if not res2.reason:
+                raise RuntimeError("model returned an empty label twice")
+            res = res2
+        return res
 
     def _emails_from_contact_page(self, fetcher, contact_url: str, page_url: str) -> list[str]:
         if not same_host(contact_url, page_url):
@@ -198,7 +239,7 @@ class Pipeline:
         """Anti-hallucination: keep only brands that literally occur in the page we downloaded."""
         haystack = " ".join([data.text_lower, *(t.lower() for t in data.tables),
                              *(f"{l.anchor} {l.href}".lower() for l in data.affiliate_links)])
-        return {brand_lib.canonical_name(b) for b in res.brands if brand_lib.occurs_in(b, haystack)}
+        return brand_lib.dedupe({brand_lib.canonical_name(b) for b in res.brands if brand_lib.occurs_in(b, haystack)})
 
     def _count(self, stats: RunStats, res: LabelResult) -> None:
         with self._lock:

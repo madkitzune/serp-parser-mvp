@@ -31,3 +31,8 @@ def test_rules():
 def test_urls():
     assert registered_domain("https://news.bbc.co.uk/x") == "bbc.co.uk"
     assert normalize_url("HTTPS://Site.com/a?utm_source=x&id=1#top") == "https://site.com/a?id=1"
+
+
+def test_brand_dedupe():
+    from serp_parser.brands import dedupe
+    assert dedupe({"Lucky Riches", "Luckyriches", "Lucky Riches Casino", "Betway"}) == {"Lucky Riches Casino", "Betway"}

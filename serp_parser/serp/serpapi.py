@@ -39,8 +39,19 @@ class SerpApiProvider:
             "num": max(self.s.serp_depth, 10),
             "api_key": self.s.serpapi_key,
         }
-        data = self._get(params)
+        data = self._clean(self._get(params))
+        organic = list(data.get("organic_results") or [])
+        # Google's first page often has only 8-9 organic results (the rest are ads, apps, "People also ask").
+        # The task asks for the top 10 positions, so take the missing ones from page 2.
+        if self.s.serp_fill_to_depth and len(organic) < self.s.serp_depth and data.get("serpapi_pagination", {}).get("next"):
+            page2 = self._clean(self._get({**params, "start": 10}))
+            organic += page2.get("organic_results") or []
+            data["page_2"] = {"organic_results": page2.get("organic_results") or []}
+        return organic_to_results(organic, self.s.serp_depth), data
+
+    @staticmethod
+    def _clean(data: dict) -> dict:
         data.pop("search_parameters", None)  # never persist the API key echo
         if "search_metadata" in data:
             data["search_metadata"].pop("json_endpoint", None)
-        return organic_to_results(data.get("organic_results") or [], self.s.serp_depth), data
+        return data

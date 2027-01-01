@@ -92,8 +92,10 @@ class PageFetcher:
 
     @retry(retry=retry_if_exception(_transient), stop=stop_after_attempt(2),
            wait=wait_exponential(multiplier=2, min=2, max=15), reraise=True)
-    def _jina(self, url: str) -> FetchResult:
+    def _jina(self, url: str, engine: str | None = None) -> FetchResult:
         headers = {"X-Return-Format": "html"}
+        if engine:
+            headers["X-Engine"] = engine  # "browser": Jina renders the page in a real browser
         if self.s.jina_api_key:
             headers["Authorization"] = f"Bearer {self.s.jina_api_key}"
         resp = self.client.get(f"https://r.jina.ai/{url}", headers=headers, timeout=60)
@@ -101,7 +103,7 @@ class PageFetcher:
         html = resp.text
         if looks_blocked(html):
             raise BlockedError("Jina Reader returned a blocked/empty page")
-        return FetchResult(url, "ok", url, "jina", resp.status_code, html)
+        return FetchResult(url, "ok", url, f"jina-{engine}" if engine else "jina", resp.status_code, html)
 
     def _playwright(self, url: str) -> FetchResult:
         from playwright.sync_api import sync_playwright  # optional dependency
@@ -124,6 +126,7 @@ class PageFetcher:
         methods = [("httpx", self._httpx)]
         if self.s.use_jina_fallback:
             methods.append(("jina", self._jina))
+            methods.append(("jina-browser", lambda u: self._jina(u, engine="browser")))
         if self.s.use_playwright_fallback:
             methods.append(("playwright", self._playwright))
 

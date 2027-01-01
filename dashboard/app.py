@@ -43,7 +43,8 @@ def fmt(v, empty: str = "—") -> str:
 
 
 SITE_TYPE_RU = {
-    "affiliate_review": "Обзорник / рейтинг", "casino_operator": "Казино-оператор", "news_media": "Новости / СМИ",
+    "affiliate_review": "Обзорник / рейтинг", "sponsored_media": "Спонсорский материал в СМИ",
+    "parasite_seo": "Чужой/захваченный домен", "casino_operator": "Казино-оператор", "news_media": "Новости / СМИ",
     "encyclopedia": "Энциклопедия", "forum": "Форум", "government": "Госсайт", "regulator": "Регулятор",
     "social": "Соцсеть", "video_platform": "Видео", "app_store": "Магазин приложений", "other": "Другое",
 }

@@ -3,13 +3,16 @@
 from __future__ import annotations
 
 import json
+import re
 
 from ..extract import PageData
 
-PROMPT_VERSION = "v3"
+PROMPT_VERSION = "v4"
 
 SITE_TYPES = [
     "affiliate_review",   # casino reviews, ratings, top lists, bonus comparison sites -> relevant
+    "sponsored_media",    # paid/sponsored casino ranking on a news or media site -> relevant
+    "parasite_seo",       # casino ranking planted on an unrelated, expired or hacked domain -> not relevant
     "casino_operator",    # an actual casino / sportsbook brand site -> not relevant
     "news_media",         # news outlets and general media articles -> not relevant
     "encyclopedia",       # Wikipedia and similar reference sites -> not relevant
@@ -30,6 +33,17 @@ government and regulator sites, app stores, and pages unrelated to online casino
 A media brand that runs a dedicated casino-review section with ranked casinos and "Play now" links
 counts as affiliate_review.
 
+Two cases that need one consistent rule:
+- sponsored_media (relevant = true): a casino ranking on a newspaper or media domain published as
+  sponsored / advertisement / branded content (URL or page says "sponsored", "advertisement",
+  "this content was produced by ..."). The outlet sells these slots, so it IS a placement opportunity,
+  no matter which advertiser bought the current article or how many operators it promotes.
+  Regular news reporting about gambling (no ranking of casinos to play at) stays news_media, not relevant.
+- parasite_seo (relevant = false): a casino ranking hosted on a domain whose own business has nothing to do
+  with gambling or media (a clinic, a construction firm, a care home, a personal portfolio), typically
+  an expired or hijacked domain. The site owner is not the publisher and the contacts on the site belong
+  to the original business, so this is not a placement partner. Say so in the reason.
+
 brands: casino/sportsbook brands that the page actually names (rankings, reviews, bonus tables, links).
 Copy names as they are written on the page. Do not add brands that are not in the provided content.
 Do not list payment methods (Interac, Visa), game studios (NetEnt, Pragmatic Play) or regulators.
@@ -40,6 +54,7 @@ contact. Use an empty string when there is no suitable candidate. Never invent a
 
 confidence: 0..1, how sure you are about `relevant`.
 reason: one or two short sentences in {language} explaining the decision, citing what you saw on the page.
+Never leave reason empty. If the page content is empty or an error page, say so and set confidence <= 0.3.
 """
 
 OUTPUT_SCHEMA: dict = {
@@ -56,6 +71,13 @@ OUTPUT_SCHEMA: dict = {
     "required": ["site_type", "relevant", "confidence", "reason", "brands", "contact_email", "contact_url"],
     "additionalProperties": False,
 }
+
+
+_SPONSORED_URL = re.compile(r"/(sponsored|advertorial|branded-content|partner-content|paid-content|brandvoice)/", re.I)
+
+
+def url_looks_sponsored(url: str) -> bool:
+    return bool(_SPONSORED_URL.search(url))
 
 
 def system_prompt(language: str = "Russian") -> str:
@@ -80,6 +102,7 @@ def build_user_message(page: PageData, serp_title: str, serp_snippet: str, email
         "outbound_links": links(page.outbound_links, 20),
         "candidate_emails": emails,
         "candidate_contact_urls": contact_urls,
+        "hints": {"url_looks_sponsored": url_looks_sponsored(page.url)},
     }
     head = json.dumps(payload, ensure_ascii=False, indent=1)
     budget = max(1000, max_chars - len(head))
@@ -95,4 +118,5 @@ def build_snippet_message(url: str, serp_title: str, serp_snippet: str) -> str:
                 "keep confidence at or below 0.5; return empty brands and contacts.",
         "candidate_emails": [],
         "candidate_contact_urls": [],
+        "hints": {"url_looks_sponsored": url_looks_sponsored(url)},
     }, ensure_ascii=False, indent=1)

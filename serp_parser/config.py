@@ -45,6 +45,7 @@ class Settings:
     serp_location: str = "Canada"
     serp_device: str = "mobile"
     serp_depth: int = 10
+    serp_fill_to_depth: bool = True
 
     # Page fetching
     fetch_timeout: int = 20
@@ -117,6 +118,7 @@ def load_settings(env_file: str | os.PathLike | None = None) -> Settings:
         serp_location=_str("SERP_LOCATION", "Canada"),
         serp_device=_str("SERP_DEVICE", "mobile"),
         serp_depth=_int("SERP_DEPTH", 10),
+        serp_fill_to_depth=_bool("SERP_FILL_TO_DEPTH", True),
         fetch_timeout=_int("FETCH_TIMEOUT", 20),
         fetch_concurrency=_int("FETCH_CONCURRENCY", 6),
         use_jina_fallback=_bool("USE_JINA_FALLBACK", True),
